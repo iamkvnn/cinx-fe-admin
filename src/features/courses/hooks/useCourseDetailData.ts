@@ -84,7 +84,7 @@ export function useCourseDetailData(id: string | undefined) {
     (isPublishedCurriculumEnabled && publishedCurriculumQuery.isLoading)
 
   const draftCurriculum = draftCurriculumQuery.data?.data?.sections || []
-  const publishedCurriculum = (publishedCurriculumQuery.data as any)?.data?.sections || []
+  const publishedCurriculum = publishedCurriculumQuery.data?.data?.sections || []
 
   return { draftCourse, publishedCourse, draftCurriculum, publishedCurriculum, isLoading }
 }

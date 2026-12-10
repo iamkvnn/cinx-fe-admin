@@ -5,7 +5,7 @@ import React from "react"
 export interface ValidationErrorDetail {
   field: string
   message: string
-  rejectedValue?: any
+  rejectedValue?: unknown
 }
 
 export interface ProblemDetail {
@@ -375,6 +375,11 @@ export function parseApiError(error: unknown): { title: string; message: string;
   }
 
   return { title, message, details }
+}
+
+/** The message the server sent with a failed request, if any. */
+export function serverMessage(error: unknown): string | undefined {
+  return error instanceof AxiosError ? (error.response?.data as ProblemDetail | undefined)?.message : undefined
 }
 
 export function showErrorToast(error: unknown) {

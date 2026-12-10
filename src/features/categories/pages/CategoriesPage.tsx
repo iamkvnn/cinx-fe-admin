@@ -72,7 +72,7 @@ export function CategoriesPage() {
   })
 
   // Client-side search + pagination on flat list
-  const allCategories: CategoryResponse[] = (data?.data as any) ?? []
+  const allCategories: CategoryResponse[] = data?.data ?? []
   const filtered = React.useMemo(
     () =>
       allCategories.filter(

@@ -1,3 +1,4 @@
+import { serverMessage } from "@/utils/errorHandler"
 import * as React from "react"
 import { AlertOctagon } from "lucide-react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -63,8 +64,8 @@ export function BanUserDialog({
       onOpenChange(false)
       onSuccess?.()
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Đã xảy ra lỗi khi khóa tài khoản")
+    onError: (error: unknown) => {
+      toast.error(serverMessage(error) || "Đã xảy ra lỗi khi khóa tài khoản")
     },
   })
 

@@ -21,7 +21,7 @@ export function useNotificationWebSocket(accessToken: string | null) {
     }
 
     // Determine the base WebSocket URL from env.API_URL
-    let brokerURL = ''
+    let brokerURL: string
     if (env.API_URL.startsWith('http')) {
       brokerURL = env.API_URL.replace(/^http/, 'ws') + '/ws/notifications'
     } else {

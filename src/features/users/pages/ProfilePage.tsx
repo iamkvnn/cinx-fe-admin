@@ -1,3 +1,4 @@
+import { serverMessage } from "@/utils/errorHandler"
 import * as React from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
@@ -100,9 +101,9 @@ export function ProfilePage() {
       } else {
         setProfileError(updateRes.message || "Cập nhật ảnh đại diện thất bại.")
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err)
-      setProfileError(err?.response?.data?.message || err?.message || "Đã xảy ra lỗi khi tải lên ảnh đại diện.")
+      setProfileError(serverMessage(err) || (err instanceof Error ? err.message : "") || "Đã xảy ra lỗi khi tải lên ảnh đại diện.")
     } finally {
       setUploadingAvatar(false)
       if (fileInputRef.current) {
@@ -156,8 +157,8 @@ export function ProfilePage() {
         setProfileSuccess(null)
       }
     },
-    onError: (err: any) => {
-      setProfileError(err?.response?.data?.message || "Đã xảy ra lỗi khi kết nối hệ thống.")
+    onError: (err: unknown) => {
+      setProfileError(serverMessage(err) || "Đã xảy ra lỗi khi kết nối hệ thống.")
       setProfileSuccess(null)
     }
   })

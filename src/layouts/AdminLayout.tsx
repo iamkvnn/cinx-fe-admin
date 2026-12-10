@@ -66,7 +66,7 @@ export function AdminLayout() {
     },
   })
 
-  const handleNotificationClick = (n: any) => {
+  const handleNotificationClick = (n: UserNotificationResponse) => {
     if (n.id) {
       toggleReadMutation.mutate(n.id)
     }

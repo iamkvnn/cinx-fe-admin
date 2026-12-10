@@ -86,7 +86,7 @@ export function NotificationsPage() {
   }
 
   const markAllRead = () => {
-    notifications.filter((n: UserNotificationResponse) => !n.isRead).forEach((n: UserNotificationResponse) => n.id && toggleReadMutation.mutate(n.id))
+    notifications.filter((n: UserNotificationResponse) => !n.isRead).forEach((n: UserNotificationResponse) => { if (n.id) toggleReadMutation.mutate(n.id) })
   }
 
 
@@ -101,10 +101,10 @@ export function NotificationsPage() {
           <Button variant="ghost" size="icon" title="Xem chi tiết" onClick={(e) => { e.stopPropagation(); handleNotificationClick(n) }}>
             <Eye className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" title={n.isRead ? "Đánh dấu chưa đọc" : "Đánh dấu đã đọc"} onClick={(e) => { e.stopPropagation(); n.id && toggleReadMutation.mutate(n.id) }}>
+          <Button variant="ghost" size="icon" title={n.isRead ? "Đánh dấu chưa đọc" : "Đánh dấu đã đọc"} onClick={(e) => { e.stopPropagation(); if (n.id) toggleReadMutation.mutate(n.id) }}>
             {n.isRead ? <Mail className="h-4 w-4" /> : <MailOpen className="h-4 w-4" />}
           </Button>
-          <Button variant="ghost" size="icon" className="text-destructive" onClick={(e) => { e.stopPropagation(); n.id && deleteMutation.mutate(n.id) }}>
+          <Button variant="ghost" size="icon" className="text-destructive" onClick={(e) => { e.stopPropagation(); if (n.id) deleteMutation.mutate(n.id) }}>
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>

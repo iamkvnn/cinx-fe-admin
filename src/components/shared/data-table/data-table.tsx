@@ -40,7 +40,7 @@ interface DataTableProps<T> {
   visibleColumns?: string[];
 }
 
-export function DataTable<T extends Record<string, any>>({
+export function DataTable<T extends object>({
   columns,
   data: rawData,
   emptyMessage = "Không có dữ liệu",
@@ -111,7 +111,7 @@ export function DataTable<T extends Record<string, any>>({
               >
                 {displayColumns.map((column) => (
                   <TableCell key={column.key} className={cn(column.className, column.key === ACTIONS_KEY && STICKY_END)}>
-                    {column.render ? column.render(item, index) : item[column.key]}
+                    {column.render ? column.render(item, index) : (item as Record<string, React.ReactNode>)[column.key]}
                   </TableCell>
                 ))}
               </TableRow>

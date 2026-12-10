@@ -114,7 +114,7 @@ export function DashboardFilters({
           {/* Predefined Range Selector */}
           <div className="w-[150px]">
             {timeGroup === "MONTH" ? (
-              <Select value={monthRangeType} onValueChange={(val) => setMonthRangeType(val as any)}>
+              <Select value={monthRangeType} onValueChange={(val) => setMonthRangeType(val as DashboardFiltersProps["monthRangeType"])}>
                 <SelectTrigger className="w-full bg-background border border-input rounded-full px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary text-sm cursor-pointer shadow-sm">
                   <span>{monthRangeLabels[monthRangeType]}</span>
                 </SelectTrigger>
@@ -126,7 +126,7 @@ export function DashboardFilters({
                 </SelectContent>
               </Select>
             ) : (
-              <Select value={dayRangeType} onValueChange={(val) => setDayRangeType(val as any)}>
+              <Select value={dayRangeType} onValueChange={(val) => setDayRangeType(val as DashboardFiltersProps["dayRangeType"])}>
                 <SelectTrigger className="w-full bg-background border border-input rounded-full px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary text-sm cursor-pointer shadow-sm">
                   <span>{dayRangeLabels[dayRangeType]}</span>
                 </SelectTrigger>

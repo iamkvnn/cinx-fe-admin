@@ -1,3 +1,4 @@
+import { serverMessage } from "@/utils/errorHandler"
 import * as React from "react"
 import { AlertTriangle } from "lucide-react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -49,8 +50,8 @@ export function TerminatePartnershipDialog({
       onOpenChange(false)
       onSuccess?.()
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Đã xảy ra lỗi khi chấm dứt hợp tác")
+    onError: (error: unknown) => {
+      toast.error(serverMessage(error) || "Đã xảy ra lỗi khi chấm dứt hợp tác")
     },
   })
 

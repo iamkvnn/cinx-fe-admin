@@ -24,7 +24,7 @@ interface DataTableWrapperProps<T> {
   showToolbar?: boolean;
 }
 
-export function DataTableWrapper<T extends Record<string, any>>({
+export function DataTableWrapper<T extends object>({
   data,
   columns,
   onRowClick,

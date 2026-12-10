@@ -82,7 +82,7 @@ export function ReportsPage() {
     queryKey: ["reports", page, pageSize],
     queryFn: async () => {
       const res = await AdminReportService.getReports({ page, size: pageSize })
-      const raw = res as any
+      const raw = res as unknown as PaginatedApiResponse<AdminReportResponse>
       return {
         success: raw.success,
         message: raw.message,

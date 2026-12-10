@@ -42,7 +42,7 @@ const COLUMNS: Column<CourseResponse>[] = [
       </div>
     )
   },
-  { key: "price", title: "Giá bán", sortable: true, render: (c) => formatPrice(c.price as any) },
+  { key: "price", title: "Giá bán", sortable: true, render: (c) => formatPrice(c.price) },
   { key: "updatedAt", title: "Cập nhật", hideable: true, render: (c) => formatDate(c.updatedAt || c.createdAt) },
   { key: "status", title: "Trạng thái", render: (c) => <StatusBadge status={getCourseDisplayStatus(c)} /> },
   { key: "actions", title: "Hành động", className: "text-right", render: () => null },
@@ -94,8 +94,8 @@ export function CoursesPage() {
       return AdminCourseService.getAllCourses_1({
         page, size: pageSize,
         query: debouncedSearch || undefined,
-        status: (statusFilter === "ALL" || isPublishStatus) ? undefined : (statusFilter as any),
-        publishStatus: isPublishStatus ? (statusFilter as any) : undefined,
+        status: (statusFilter === "ALL" || isPublishStatus) ? undefined : (statusFilter as CourseResponse["status"]),
+        publishStatus: isPublishStatus ? (statusFilter as CourseResponse["publishStatus"]) : undefined,
         categoryId: categoryFilter === "ALL" ? undefined : categoryFilter,
         instructorId: instructorFilter === "ALL" ? undefined : instructorFilter,
         rating: ratingFilter === "ALL" ? undefined : Number(ratingFilter),
@@ -176,14 +176,14 @@ export function CoursesPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-muted-foreground">Danh mục</label>
-              <Select items={[{ value: "ALL", label: "Tất cả danh mục" }, ...categories.map((cat: any) => ({ value: cat.id || "", label: cat.name }))]}
+              <Select items={[{ value: "ALL", label: "Tất cả danh mục" }, ...categories.map((cat) => ({ value: cat.id || "", label: cat.name }))]}
                 value={categoryFilter} onValueChange={val => { setCategoryFilter(val || "ALL"); handlePageChange(1) }}>
                 <SelectTrigger className="w-full bg-background">
                   <SelectValue placeholder="Chọn danh mục" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">Tất cả danh mục</SelectItem>
-                  {categories.map((cat: any) => (
+                  {categories.map((cat) => (
                     <SelectItem key={cat.id} value={cat.id || ""}>
                       {cat.name}
                     </SelectItem>
@@ -194,14 +194,14 @@ export function CoursesPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-muted-foreground">Giảng viên</label>
-              <Select items={[{ value: "ALL", label: "Tất cả giảng viên" }, ...instructors.map((ins: any) => ({ value: ins.userId || "", label: ins.name }))]}
+              <Select items={[{ value: "ALL", label: "Tất cả giảng viên" }, ...instructors.map((ins) => ({ value: ins.userId || "", label: ins.name }))]}
                 value={instructorFilter} onValueChange={val => { setInstructorFilter(val || "ALL"); handlePageChange(1) }}>
                 <SelectTrigger className="w-full bg-background">
                   <SelectValue placeholder="Chọn giảng viên" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">Tất cả giảng viên</SelectItem>
-                  {instructors.map((ins: any) => (
+                  {instructors.map((ins) => (
                     <SelectItem key={ins.userId} value={ins.userId || ""}>
                       {ins.name}
                     </SelectItem>

@@ -50,7 +50,7 @@ export function InstructorDetailPage() {
         courseCount={courseSummary?.courseCount}
         publishedCourseCount={courseSummary?.publishedCourseCount}
         averageRating={courseSummary?.averageRating}
-        totalStudents={coursesList.reduce((acc: number, c: any) => acc + (c.enrollmentCount || 0), 0)}
+        totalStudents={coursesList.reduce((acc: number, c) => acc + (c.enrollmentCount || 0), 0)}
         totalRevenue={revenueAnalytics?.totalRevenue}
       />
 

@@ -1,3 +1,4 @@
+import { serverMessage } from "@/utils/errorHandler"
 import * as React from "react"
 import { Plus, Edit2, Archive, Check, Eye } from "lucide-react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
@@ -94,8 +95,8 @@ export function PoliciesPage() {
       setIsAddOpen(false)
       resetForm()
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Lỗi tạo chính sách nháp")
+    onError: (err: unknown) => {
+      toast.error(serverMessage(err) || "Lỗi tạo chính sách nháp")
     }
   })
 
@@ -108,8 +109,8 @@ export function PoliciesPage() {
       setIsEditOpen(false)
       resetForm()
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Lỗi cập nhật bản nháp")
+    onError: (err: unknown) => {
+      toast.error(serverMessage(err) || "Lỗi cập nhật bản nháp")
     }
   })
 
@@ -120,8 +121,8 @@ export function PoliciesPage() {
       queryClient.invalidateQueries({ queryKey: ["policy-versions"] })
       toast.success("Đăng tải chính sách thành công")
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Lỗi đăng tải chính sách")
+    onError: (err: unknown) => {
+      toast.error(serverMessage(err) || "Lỗi đăng tải chính sách")
     }
   })
 
@@ -132,8 +133,8 @@ export function PoliciesPage() {
       queryClient.invalidateQueries({ queryKey: ["policy-versions"] })
       toast.success("Lưu trữ chính sách thành công")
     },
-    onError: (err: any) => {
-      toast.error(err.response?.data?.message || "Lỗi lưu trữ chính sách")
+    onError: (err: unknown) => {
+      toast.error(serverMessage(err) || "Lỗi lưu trữ chính sách")
     }
   })
 
@@ -258,7 +259,8 @@ export function PoliciesPage() {
     },
   ]
 
-  const emptyWrapper: any = {
+  const emptyWrapper = {
+    message: "",
     success: true,
     data: [],
     meta: { page: 1, limit: 10, totalElements: 0, totalPages: 0 }

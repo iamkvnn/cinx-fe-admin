@@ -123,10 +123,9 @@ export function DashboardPage() {
     if (!val) return
     setStartMonthStr(val)
 
-    let newEnd = endMonthStr
     const diff = getMonthDifference(val, endMonthStr)
     if (diff > 11 || diff < 0) {
-      newEnd = addMonths(val, 11)
+      let newEnd = addMonths(val, 11)
       if (newEnd > currentMonthStr) {
         newEnd = currentMonthStr
       }
@@ -138,10 +137,9 @@ export function DashboardPage() {
     if (!val) return
     setEndMonthStr(val)
 
-    let newStart = startMonthStr
     const diff = getMonthDifference(startMonthStr, val)
     if (diff > 11 || diff < 0) {
-      newStart = addMonths(val, -11)
+      let newStart = addMonths(val, -11)
       if (newStart < minMonthLimit) {
         newStart = minMonthLimit
       }
@@ -160,9 +158,8 @@ export function DashboardPage() {
     const diffTime = e.getTime() - s.getTime()
     const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24))
 
-    let newEnd = endDateStr
     if (diffDays > 29 || diffDays < 0) {
-      newEnd = addDays(val, 29)
+      let newEnd = addDays(val, 29)
       if (newEnd > todayStr) {
         newEnd = todayStr
       }
@@ -181,9 +178,8 @@ export function DashboardPage() {
     const diffTime = e.getTime() - s.getTime()
     const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24))
 
-    let newStart = startDateStr
     if (diffDays > 29 || diffDays < 0) {
-      newStart = addDays(val, -29)
+      let newStart = addDays(val, -29)
       if (newStart < minDayLimit) {
         newStart = minDayLimit
       }
