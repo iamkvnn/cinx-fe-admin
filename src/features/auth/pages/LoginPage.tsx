@@ -38,7 +38,7 @@ export function LoginPage() {
         await completeSignIn(res)
       } else {
         const to = res.status === "MFA_REQUIRED" ? "/login/mfa" : "/login/mfa/setup"
-        navigate(to, { state: { challengeToken: res.challengeToken, returnUrl } })
+        void navigate(to, { state: { challengeToken: res.challengeToken, returnUrl } })
       }
     } catch (err) {
       setError(authErrorMessage(err, "login"))

@@ -129,9 +129,9 @@ export function DailyQuizPage() {
 
   const save = useMutation({
     mutationFn: (body: UpsertDailyQuiz) => (editing ? DailyQuizApi.update(editing.id, body) : DailyQuizApi.create(body)),
-    onSuccess: () => { toast.success(editing ? "Đã cập nhật câu đố" : "Đã thêm câu đố"); refresh(); setOpen(false) },
+    onSuccess: () => { toast.success(editing ? "Đã cập nhật câu đố" : "Đã thêm câu đố"); void refresh(); setOpen(false) },
   })
-  const remove = useMutation({ mutationFn: (id: string) => DailyQuizApi.remove(id), onSuccess: () => { toast.success("Đã xoá câu đố"); refresh() } })
+  const remove = useMutation({ mutationFn: (id: string) => DailyQuizApi.remove(id), onSuccess: () => { toast.success("Đã xoá câu đố"); void refresh() } })
   const reorder = useMutation({ mutationFn: (order: string[]) => DailyQuizApi.reorder(order), onSuccess: refresh })
 
   return (

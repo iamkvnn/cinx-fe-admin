@@ -36,7 +36,7 @@ export function MfaPage() {
       await completeSignIn(await AuthApi.loginMfa(challengeToken, code.trim()))
     } catch (err) {
       if (err instanceof AuthError && err.code === "CHALLENGE_INVALID") {
-        navigate("/login", { replace: true, state: { notice: authErrorMessage(err, "mfa") } })
+        void navigate("/login", { replace: true, state: { notice: authErrorMessage(err, "mfa") } })
         return
       }
       setError(authErrorMessage(err, "mfa"))

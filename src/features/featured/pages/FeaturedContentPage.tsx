@@ -66,7 +66,7 @@ function PathsTab() {
     mutationFn: (body: UpsertFeaturedPath) => (editing ? FeaturedApi.updatePath(editing.id, body) : FeaturedApi.createPath(body)),
     onSuccess: () => {
       toast.success(editing ? "Đã cập nhật lộ trình" : "Đã thêm lộ trình nổi bật")
-      queryClient.invalidateQueries({ queryKey: KEYS.paths })
+      void queryClient.invalidateQueries({ queryKey: KEYS.paths })
       setDialogOpen(false)
     },
   })
@@ -81,7 +81,7 @@ function PathsTab() {
     mutationFn: (id: string) => FeaturedApi.deletePath(id),
     onSuccess: () => {
       toast.success("Đã xoá lộ trình")
-      queryClient.invalidateQueries({ queryKey: KEYS.paths })
+      void queryClient.invalidateQueries({ queryKey: KEYS.paths })
     },
   })
 
@@ -142,10 +142,10 @@ function CoursesTab() {
 
   const add = useMutation({
     mutationFn: (courseId: string) => FeaturedApi.addCourse(courseId),
-    onSuccess: () => { toast.success("Đã thêm vào khoá nổi bật"); refresh() },
+    onSuccess: () => { toast.success("Đã thêm vào khoá nổi bật"); void refresh() },
   })
   const toggle = useMutation({ mutationFn: ({ id, active }: { id: string; active: boolean }) => FeaturedApi.setCourseActive(id, active), onSuccess: refresh })
-  const remove = useMutation({ mutationFn: (id: string) => FeaturedApi.removeCourse(id), onSuccess: () => { toast.success("Đã bỏ khỏi khoá nổi bật"); refresh() } })
+  const remove = useMutation({ mutationFn: (id: string) => FeaturedApi.removeCourse(id), onSuccess: () => { toast.success("Đã bỏ khỏi khoá nổi bật"); void refresh() } })
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -211,9 +211,9 @@ function ReviewsTab() {
     enabled: Boolean(courseId),
   })
 
-  const add = useMutation({ mutationFn: (reviewId: string) => FeaturedApi.addReview(reviewId), onSuccess: () => { toast.success("Đã thêm đánh giá nổi bật"); refresh() } })
+  const add = useMutation({ mutationFn: (reviewId: string) => FeaturedApi.addReview(reviewId), onSuccess: () => { toast.success("Đã thêm đánh giá nổi bật"); void refresh() } })
   const toggle = useMutation({ mutationFn: ({ id, active }: { id: string; active: boolean }) => FeaturedApi.setReviewActive(id, active), onSuccess: refresh })
-  const remove = useMutation({ mutationFn: (id: string) => FeaturedApi.removeReview(id), onSuccess: () => { toast.success("Đã bỏ đánh giá"); refresh() } })
+  const remove = useMutation({ mutationFn: (id: string) => FeaturedApi.removeReview(id), onSuccess: () => { toast.success("Đã bỏ đánh giá"); void refresh() } })
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_420px]">

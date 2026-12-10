@@ -39,7 +39,7 @@ export function CourseDetailPage() {
     mutationFn: (courseId: string) => AdminCourseService.approveCourse({ id: courseId }),
     onSuccess: () => {
       refreshCourse()
-      navigate('/courses')
+      void navigate('/courses')
     }
   })
 
@@ -48,7 +48,7 @@ export function CourseDetailPage() {
       ReviewNotesApi.reject(courseId, { reason, noteIds }),
     onSuccess: () => {
       refreshCourse()
-      navigate('/courses')
+      void navigate('/courses')
     }
   })
 

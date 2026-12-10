@@ -47,7 +47,7 @@ export function CategoriesPage() {
     mutationFn: (name: string) =>
       CategoryService.createCategory({ body: { name } }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY })
+      void queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY })
       setIsAddOpen(false)
       setNewCategoryName("")
     },
@@ -57,7 +57,7 @@ export function CategoriesPage() {
     mutationFn: ({ id, name }: { id: string; name: string }) =>
       CategoryService.updateCategory({ id, body: { name } }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY })
+      void queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY })
       setIsEditOpen(false)
       setEditingCategory(null)
     },
@@ -67,7 +67,7 @@ export function CategoriesPage() {
     mutationFn: (id: string) => CategoryService.deleteCategory({ id }),
     onSuccess: () => {
       toast.success("Đã xoá danh mục")
-      queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY })
+      void queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY })
     },
   })
 

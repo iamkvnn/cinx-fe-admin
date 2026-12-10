@@ -60,9 +60,9 @@ export function AdminLayout() {
   const toggleReadMutation = useMutation({
     mutationFn: (notificationId: string) => NotificationService.toggleRead({ notificationId }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["unread-count"] })
-      queryClient.invalidateQueries({ queryKey: ["header-notifications"] })
-      queryClient.invalidateQueries({ queryKey: ["notifications"] })
+      void queryClient.invalidateQueries({ queryKey: ["unread-count"] })
+      void queryClient.invalidateQueries({ queryKey: ["header-notifications"] })
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] })
     },
   })
 
@@ -75,7 +75,7 @@ export function AdminLayout() {
       if (url.startsWith("http")) {
         window.open(url, "_blank")
       } else {
-        navigate(url)
+        void navigate(url)
       }
     }
   }

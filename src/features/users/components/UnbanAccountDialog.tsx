@@ -19,7 +19,7 @@ export function UnbanAccountDialog({ isOpen, onOpenChange, userId, userName, use
     mutationFn: () => IdentityService.reactivate({ userId }),
     onSuccess: () => {
       toast.success("Mở khóa tài khoản thành công")
-      queryClient.invalidateQueries({ queryKey: ["identity-account", userId] })
+      void queryClient.invalidateQueries({ queryKey: ["identity-account", userId] })
       onOpenChange(false)
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

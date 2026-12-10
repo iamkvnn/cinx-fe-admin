@@ -97,7 +97,7 @@ export function ProfilePage() {
 
       if (updateRes.success) {
         setProfileSuccess("Cập nhật ảnh đại diện thành công!")
-        queryClient.invalidateQueries({ queryKey: ["current-user"] })
+        void queryClient.invalidateQueries({ queryKey: ["current-user"] })
       } else {
         setProfileError(updateRes.message || "Cập nhật ảnh đại diện thất bại.")
       }
@@ -151,7 +151,7 @@ export function ProfilePage() {
       if (res.success) {
         setProfileSuccess("Cập nhật thông tin hồ sơ thành công!")
         setProfileError(null)
-        queryClient.invalidateQueries({ queryKey: ["current-user"] })
+        void queryClient.invalidateQueries({ queryKey: ["current-user"] })
       } else {
         setProfileError(res.message || "Cập nhật hồ sơ thất bại.")
         setProfileSuccess(null)

@@ -60,7 +60,7 @@ export function BanUserDialog({
       IdentityService.suspend({ userId, body }),
     onSuccess: () => {
       toast.success(`Đã khóa tài khoản người dùng ${userName}`)
-      queryClient.invalidateQueries({ queryKey: ["identity-account", userId] })
+      void queryClient.invalidateQueries({ queryKey: ["identity-account", userId] })
       onOpenChange(false)
       onSuccess?.()
     },

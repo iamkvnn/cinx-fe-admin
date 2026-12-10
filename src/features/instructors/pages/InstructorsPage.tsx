@@ -73,13 +73,13 @@ export function InstructorsPage() {
   const verifyMutation = useMutation({
     // the application id is the applicant's user id on the backend
     mutationFn: (id: string) => UserService.verifyInstructor({ applicationId: id }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["instructors"] }); setIsDetailOpen(false) },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["instructors"] }); setIsDetailOpen(false) },
   })
 
   const rejectMutation = useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       UserService.rejectInstructor({ applicationId: id, reason }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["instructors"] }); setIsDetailOpen(false) },
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ["instructors"] }); setIsDetailOpen(false) },
   })
 
   const paginatedData: PaginatedApiResponse<UserDto> = data || {

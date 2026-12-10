@@ -211,7 +211,7 @@ export function NotificationsPage() {
                   if (url.startsWith("http")) {
                     window.open(url, "_blank")
                   } else {
-                    navigate(url)
+                    void navigate(url)
                   }
                 }}
               >

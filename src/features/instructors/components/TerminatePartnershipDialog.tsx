@@ -45,8 +45,8 @@ export function TerminatePartnershipDialog({
       UserService.terminatePartnership({ userId: instructorId, body }),
     onSuccess: () => {
       toast.success(`Đã chấm dứt hợp tác với giảng viên ${instructorName}`)
-      queryClient.invalidateQueries({ queryKey: ["instructors"] })
-      queryClient.invalidateQueries({ queryKey: ["instructor-detail", instructorId] })
+      void queryClient.invalidateQueries({ queryKey: ["instructors"] })
+      void queryClient.invalidateQueries({ queryKey: ["instructor-detail", instructorId] })
       onOpenChange(false)
       onSuccess?.()
     },

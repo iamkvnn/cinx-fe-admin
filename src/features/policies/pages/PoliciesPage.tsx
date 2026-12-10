@@ -90,7 +90,7 @@ export function PoliciesPage() {
   const createMutation = useMutation({
     mutationFn: (body: CreatePolicyRequest) => PolicyService.createPolicyDraft({ body }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["policy-versions"] })
+      void queryClient.invalidateQueries({ queryKey: ["policy-versions"] })
       toast.success("Tạo bản nháp chính sách thành công")
       setIsAddOpen(false)
       resetForm()
@@ -104,7 +104,7 @@ export function PoliciesPage() {
   const updateMutation = useMutation({
     mutationFn: ({ id, body }: { id: string; body: UpdatePolicyRequest }) => PolicyService.updatePolicyDraft({ id, body }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["policy-versions"] })
+      void queryClient.invalidateQueries({ queryKey: ["policy-versions"] })
       toast.success("Cập nhật bản nháp thành công")
       setIsEditOpen(false)
       resetForm()
@@ -118,7 +118,7 @@ export function PoliciesPage() {
   const publishMutation = useMutation({
     mutationFn: (id: string) => PolicyService.publishPolicy({ id }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["policy-versions"] })
+      void queryClient.invalidateQueries({ queryKey: ["policy-versions"] })
       toast.success("Đăng tải chính sách thành công")
     },
     onError: (err: unknown) => {
@@ -130,7 +130,7 @@ export function PoliciesPage() {
   const archiveMutation = useMutation({
     mutationFn: (id: string) => PolicyService.archivePolicy({ id }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["policy-versions"] })
+      void queryClient.invalidateQueries({ queryKey: ["policy-versions"] })
       toast.success("Lưu trữ chính sách thành công")
     },
     onError: (err: unknown) => {

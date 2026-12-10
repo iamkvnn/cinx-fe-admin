@@ -36,7 +36,7 @@ export function MfaSetupPage() {
   const expired = React.useCallback(
     (err: unknown) => {
       if (err instanceof AuthError && err.code === "CHALLENGE_INVALID") {
-        navigate("/login", { replace: true, state: { notice: authErrorMessage(err, "setup") } })
+        void navigate("/login", { replace: true, state: { notice: authErrorMessage(err, "setup") } })
         return true
       }
       return false

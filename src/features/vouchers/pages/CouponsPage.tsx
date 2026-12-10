@@ -194,7 +194,7 @@ export function CouponsPage() {
       if (dialog?.mode === "edit") return VoucherApi.update(dialog.voucher.code, toInput(f, dialog.voucher.targetRules ?? []))
       return VoucherApi.create({ code: f.code.trim(), ...toInput(f, []) })
     },
-    onSuccess: () => { invalidate(); close() },
+    onSuccess: () => { void invalidate(); close() },
   })
 
   const toggleMutation = useMutation({

@@ -101,7 +101,7 @@ export function ReportsPage() {
   const dismissMutation = useMutation({
     mutationFn: (reportId: string) => AdminReportService.dismissReport({ reportId }),
     onSuccess: () => { 
-      queryClient.invalidateQueries({ queryKey: ["reports"] })
+      void queryClient.invalidateQueries({ queryKey: ["reports"] })
       setIsDetailOpen(false) 
     },
   })
@@ -109,7 +109,7 @@ export function ReportsPage() {
   const deleteContentMutation = useMutation({
     mutationFn: (reportId: string) => AdminReportService.deleteReportedContent({ reportId }),
     onSuccess: () => { 
-      queryClient.invalidateQueries({ queryKey: ["reports"] })
+      void queryClient.invalidateQueries({ queryKey: ["reports"] })
       setIsDetailOpen(false) 
     },
   })
