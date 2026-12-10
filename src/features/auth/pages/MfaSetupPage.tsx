@@ -117,7 +117,7 @@ export function MfaSetupPage() {
         </Button>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" className="h-4 w-4 accent-primary" checked={saved} onChange={(e) => setSaved(e.target.checked)} />
-          Tôi đã lưu
+          <span>Tôi đã lưu</span>
         </label>
         <Button type="button" className="w-full" disabled={!saved || busy} onClick={() => void onEnter()}>
           {busy ? "Đang vào…" : "Vào trang quản trị"}

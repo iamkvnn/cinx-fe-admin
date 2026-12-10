@@ -104,14 +104,14 @@ function VoucherForm({ form, setForm, isEdit }: { form: FormState; setForm: Reac
     <div className="grid gap-4 py-4">
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Mã code</label>
-          <Input placeholder="VD: SUMMER20" value={form.code} onChange={(e) => set("code", e.target.value.toUpperCase())} disabled={isEdit} required />
+          <label htmlFor="voucher-code" className="text-sm font-medium">Mã code</label>
+          <Input id="voucher-code" placeholder="VD: SUMMER20" value={form.code} onChange={(e) => set("code", e.target.value.toUpperCase())} disabled={isEdit} required />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Loại giảm</label>
+          <label htmlFor="voucher-discount-type" className="text-sm font-medium">Loại giảm</label>
           {/* items lets the trigger show the label instead of the raw value */}
           <Select items={DISCOUNT_TYPES} value={form.discountType} onValueChange={(val) => set("discountType", (val as DiscountType) || "PERCENT")}>
-            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="voucher-discount-type" className="w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               {Object.entries(DISCOUNT_TYPES).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
             </SelectContent>
@@ -121,49 +121,49 @@ function VoucherForm({ form, setForm, isEdit }: { form: FormState; setForm: Reac
 
       <div className="grid grid-cols-3 gap-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium">{percent ? "Mức giảm (%)" : "Số tiền giảm (VND)"}</label>
-          <Input type="number" min={1} max={percent ? 100 : undefined} value={form.discountValue} onChange={(e) => set("discountValue", e.target.value)} required />
+          <label htmlFor="voucher-discount-value" className="text-sm font-medium">{percent ? "Mức giảm (%)" : "Số tiền giảm (VND)"}</label>
+          <Input id="voucher-discount-value" type="number" min={1} max={percent ? 100 : undefined} value={form.discountValue} onChange={(e) => set("discountValue", e.target.value)} required />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Giảm tối đa (VND)</label>
-          <Input type="number" min={1} value={percent ? form.maxDiscountAmount : ""} disabled={!percent} placeholder={percent ? "VD: 200000" : "Không áp dụng"}
+          <label htmlFor="voucher-max-discount" className="text-sm font-medium">Giảm tối đa (VND)</label>
+          <Input id="voucher-max-discount" type="number" min={1} value={percent ? form.maxDiscountAmount : ""} disabled={!percent} placeholder={percent ? "VD: 200000" : "Không áp dụng"}
             onChange={(e) => set("maxDiscountAmount", e.target.value)} required={percent} />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Đơn tối thiểu (VND)</label>
-          <Input type="number" min={0} value={form.minimumEligibleAmount} onChange={(e) => set("minimumEligibleAmount", e.target.value)} required />
+          <label htmlFor="voucher-min-amount" className="text-sm font-medium">Đơn tối thiểu (VND)</label>
+          <Input id="voucher-min-amount" type="number" min={0} value={form.minimumEligibleAmount} onChange={(e) => set("minimumEligibleAmount", e.target.value)} required />
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Tổng lượt dùng</label>
-          <Input type="number" min={1} value={form.totalUsageLimit} onChange={(e) => set("totalUsageLimit", e.target.value)} required />
+          <label htmlFor="voucher-total-limit" className="text-sm font-medium">Tổng lượt dùng</label>
+          <Input id="voucher-total-limit" type="number" min={1} value={form.totalUsageLimit} onChange={(e) => set("totalUsageLimit", e.target.value)} required />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Lượt mỗi người</label>
-          <Input type="number" min={1} value={form.perUserLimit} onChange={(e) => set("perUserLimit", e.target.value)} required />
+          <label htmlFor="voucher-per-user" className="text-sm font-medium">Lượt mỗi người</label>
+          <Input id="voucher-per-user" type="number" min={1} value={form.perUserLimit} onChange={(e) => set("perUserLimit", e.target.value)} required />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Số khoá tối thiểu</label>
-          <Input type="number" min={0} value={form.minimumEligibleItems} onChange={(e) => set("minimumEligibleItems", e.target.value)} />
+          <label htmlFor="voucher-min-items" className="text-sm font-medium">Số khoá tối thiểu</label>
+          <Input id="voucher-min-items" type="number" min={0} value={form.minimumEligibleItems} onChange={(e) => set("minimumEligibleItems", e.target.value)} />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Hiệu lực từ</label>
+          <span className="text-sm font-medium">Hiệu lực từ</span>
           <DateTimePicker value={form.validFrom} onChange={(val) => set("validFrom", val)} />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Hết hạn</label>
+          <span className="text-sm font-medium">Hết hạn</span>
           <DateTimePicker value={form.validTo} onChange={(val) => set("validTo", val)} />
         </div>
       </div>
 
       <label className="flex items-center gap-2 text-sm font-medium">
         <input type="checkbox" className="size-4 accent-primary" checked={form.firstPurchaseOnly} onChange={(e) => set("firstPurchaseOnly", e.target.checked)} />
-        Chỉ áp dụng cho lần mua đầu tiên
+        <span>Chỉ áp dụng cho lần mua đầu tiên</span>
       </label>
     </div>
   )

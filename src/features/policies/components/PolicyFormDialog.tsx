@@ -42,9 +42,9 @@ export function PolicyFormDialog({ mode, open, onOpenChange, loading, form, pend
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-xs font-semibold">Loại chính sách</label>
+                <label htmlFor="policy-type" className="text-xs font-semibold">Loại chính sách</label>
                 <Select items={POLICY_TYPE_LABELS} value={fields.policyType} onValueChange={(val) => setField("policyType", val as typeof fields.policyType)}>
-                  <SelectTrigger className="bg-card w-full">
+                  <SelectTrigger id="policy-type" className="bg-card w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -59,8 +59,9 @@ export function PolicyFormDialog({ mode, open, onOpenChange, loading, form, pend
               <div className="space-y-2">
                 {create ? (
                   <>
-                    <label className="text-xs font-semibold">Đường dẫn tĩnh (Slug)</label>
+                    <label htmlFor="policy-slug" className="text-xs font-semibold">Đường dẫn tĩnh (Slug)</label>
                     <Input
+                      id="policy-slug"
                       placeholder="vi-du: dieu-khoan-su-dung"
                       value={fields.slug}
                       onChange={(e) => setField("slug", e.target.value)}
@@ -69,15 +70,16 @@ export function PolicyFormDialog({ mode, open, onOpenChange, loading, form, pend
                   </>
                 ) : (
                   <>
-                    <label className="text-xs font-semibold">Đường dẫn tĩnh (Slug) - Không thể đổi</label>
-                    <Input value={fields.slug} disabled className="opacity-70 cursor-not-allowed bg-muted" />
+                    <label htmlFor="policy-slug" className="text-xs font-semibold">Đường dẫn tĩnh (Slug) - Không thể đổi</label>
+                    <Input id="policy-slug" value={fields.slug} disabled className="opacity-70 cursor-not-allowed bg-muted" />
                   </>
                 )}
               </div>
 
               <div className="space-y-2 md:col-span-2">
-                <label className="text-xs font-semibold">Tiêu đề</label>
+                <label htmlFor="policy-title" className="text-xs font-semibold">Tiêu đề</label>
                 <Input
+                  id="policy-title"
                   placeholder="Tiêu đề chính sách..."
                   value={fields.title}
                   onChange={(e) => setField("title", e.target.value)}
@@ -86,8 +88,9 @@ export function PolicyFormDialog({ mode, open, onOpenChange, loading, form, pend
               </div>
 
               <div className="space-y-2 md:col-span-2">
-                <label className="text-xs font-semibold">Tóm tắt nội dung</label>
+                <label htmlFor="policy-summary" className="text-xs font-semibold">Tóm tắt nội dung</label>
                 <textarea
+                  id="policy-summary"
                   className="flex min-h-[60px] w-full rounded-md border border-input bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   placeholder="Mô tả tóm tắt ngắn gọn về chính sách này..."
                   value={fields.summary}
@@ -96,8 +99,9 @@ export function PolicyFormDialog({ mode, open, onOpenChange, loading, form, pend
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-semibold">Hiệu lực từ</label>
+                <label htmlFor="policy-effective" className="text-xs font-semibold">Hiệu lực từ</label>
                 <input
+                  id="policy-effective"
                   type="datetime-local"
                   className="flex h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   value={fields.effectiveAt}
@@ -106,11 +110,12 @@ export function PolicyFormDialog({ mode, open, onOpenChange, loading, form, pend
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-semibold">Thứ tự hiển thị</label>
+                <label htmlFor="policy-order" className="text-xs font-semibold">Thứ tự hiển thị</label>
                 <Input
+                  id="policy-order"
                   type="number"
                   value={fields.displayOrder}
-                  onChange={(e) => setField("displayOrder", parseInt(e.target.value) || 0)}
+                  onChange={(e) => setField("displayOrder", Number.parseInt(e.target.value) || 0)}
                 />
               </div>
             </div>

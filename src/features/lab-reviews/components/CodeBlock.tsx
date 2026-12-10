@@ -7,6 +7,9 @@ export function CodeBlock({ text, className }: { text: string; className?: strin
   }
   return (
     <pre
+      role="textbox"
+      aria-readonly="true"
+      aria-multiline="true"
       tabIndex={0}
       className={cn(
         "max-h-80 overflow-auto rounded-lg border bg-slate-950 p-3 font-mono text-xs leading-relaxed whitespace-pre text-slate-100",

@@ -62,8 +62,9 @@ export function PolicySectionsEditor({ form }: { form: PolicyForm }) {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold">Tiêu đề mục</label>
+                  <label htmlFor={`section-${idx}-heading`} className="text-[10px] font-bold">Tiêu đề mục</label>
                   <Input
+                    id={`section-${idx}-heading`}
                     placeholder="Nhập tiêu đề mục (ví dụ: 1. Quyền lợi)"
                     value={sec.heading}
                     onChange={(e) => updateSectionField(idx, "heading", e.target.value)}
@@ -71,16 +72,18 @@ export function PolicySectionsEditor({ form }: { form: PolicyForm }) {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold">Anchor liên kết (Tự sinh nếu trống)</label>
+                  <label htmlFor={`section-${idx}-anchor`} className="text-[10px] font-bold">Anchor liên kết (Tự sinh nếu trống)</label>
                   <Input
+                    id={`section-${idx}-anchor`}
                     placeholder="vi-du: quyen-loi"
                     value={sec.anchor}
                     onChange={(e) => updateSectionField(idx, "anchor", e.target.value)}
                   />
                 </div>
                 <div className="space-y-1 md:col-span-2">
-                  <label className="text-[10px] font-bold">Nội dung (Markdown)</label>
+                  <label htmlFor={`section-${idx}-body`} className="text-[10px] font-bold">Nội dung (Markdown)</label>
                   <textarea
+                    id={`section-${idx}-body`}
                     rows={4}
                     className="flex min-h-[80px] w-full rounded-md border border-input bg-card px-3 py-2 text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     placeholder="Nhập nội dung dưới dạng markdown..."

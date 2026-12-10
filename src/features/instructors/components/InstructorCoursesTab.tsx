@@ -44,9 +44,9 @@ export function InstructorCoursesTab({ courses, revenueAnalytics }: { courses: a
                             <img src={course.images[0].imageUrl} alt={course.title} className="w-full h-full object-cover" />
                           )}
                         </div>
-                        <span className="font-medium cursor-pointer hover:underline text-primary" onClick={() => navigate(`/courses/${course.id}`)}>
+                        <button type="button" className="text-left font-medium cursor-pointer hover:underline text-primary" onClick={() => navigate(`/courses/${course.id}`)}>
                           {course.title}
-                        </span>
+                        </button>
                       </div>
                     </TableCell>
                     <TableCell>

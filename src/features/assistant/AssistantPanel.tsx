@@ -111,7 +111,8 @@ function Drawer({ placement, courseId, onClose, switchable, onSwitch }: {
   const noCapability = caps.isSuccess && caps.data.capabilities.length === 0
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/20" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="fixed inset-0 z-50">
+      <button type="button" tabIndex={-1} aria-label="Đóng trợ lý" className="absolute inset-0 cursor-default bg-black/20" onClick={onClose} />
       <aside role="dialog" aria-modal="true" aria-label="Trợ lý quản trị"
         className="absolute inset-y-0 right-0 flex w-[440px] max-w-full flex-col gap-3 bg-white p-4 shadow-2xl">
         <div className="flex items-center gap-2">

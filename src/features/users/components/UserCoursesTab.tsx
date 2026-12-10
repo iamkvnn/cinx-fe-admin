@@ -32,9 +32,9 @@ export function UserCoursesTab({ courses }: { courses: any[] }) {
                 <TableRow key={course.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <span className="font-medium hover:underline text-primary cursor-pointer" onClick={() => navigate(`/courses/${course.id}`)}>
+                      <button type="button" className="text-left font-medium hover:underline text-primary cursor-pointer" onClick={() => navigate(`/courses/${course.id}`)}>
                         {course.title}
-                      </span>
+                      </button>
                     </div>
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground">

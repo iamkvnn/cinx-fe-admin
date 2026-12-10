@@ -35,8 +35,8 @@ export function decodeAccessToken(token: string | undefined): AccessClaims | und
   const payload = token?.split('.')[1]
   if (!payload) return undefined
   try {
-    const binary = atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
-    return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)))) as AccessClaims
+    const binary = atob(payload.replaceAll('-', '+').replaceAll('_', '/'))
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (c) => c.codePointAt(0) ?? 0))) as AccessClaims
   } catch {
     return undefined
   }
