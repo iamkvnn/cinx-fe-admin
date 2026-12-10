@@ -20,6 +20,10 @@ export interface Column<T> {
   render?: (item: T, index: number) => React.ReactNode;
 }
 
+// the actions column stays at the right edge while a wide table scrolls, so its buttons are always reachable
+const ACTIONS_KEY = "actions";
+const STICKY_END = "sticky right-0 z-10 border-l bg-card";
+
 export interface SortConfig {
   key: string;
   direction: "asc" | "desc";
@@ -70,7 +74,7 @@ export function DataTable<T extends Record<string, any>>({
         <TableHeader>
           <TableRow>
             {displayColumns.map((column) => (
-              <TableHead key={column.key} className={column.className}>
+              <TableHead key={column.key} className={cn(column.className, column.key === ACTIONS_KEY && STICKY_END)}>
                 {column.sortable && onSort ? (
                   <Button
                     variant="ghost"
@@ -106,7 +110,7 @@ export function DataTable<T extends Record<string, any>>({
                 className={onRowClick ? "cursor-pointer" : ""}
               >
                 {displayColumns.map((column) => (
-                  <TableCell key={column.key} className={column.className}>
+                  <TableCell key={column.key} className={cn(column.className, column.key === ACTIONS_KEY && STICKY_END)}>
                     {column.render ? column.render(item, index) : item[column.key]}
                   </TableCell>
                 ))}

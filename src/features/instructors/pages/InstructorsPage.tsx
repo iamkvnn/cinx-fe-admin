@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useNavigate } from "react-router-dom"
-import { Eye, Lock, Unlock, UserX } from "lucide-react"
+import { Eye, UserX } from "lucide-react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,13 +9,17 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { DataTableWrapper } from "@/components/shared/data-table"
 import type { Column } from "@/components/shared/data-table"
 import { useTableState } from "@/hooks/useTableState"
-import { UserService, AuthService } from "@/services"
+import { UserService } from "@/services"
 import type { UserDto, PaginatedApiResponse } from "@/types"
 import { InstructorDetailDialog } from "../components/InstructorDetailDialog"
-import { toast } from "sonner"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { BanUserDialog } from "@/features/users/components/BanUserDialog"
 import { TerminatePartnershipDialog } from "../components/TerminatePartnershipDialog"
+import { useDebouncedValue } from "@/hooks/useDebouncedValue"
+import { sortParam } from "@/lib/sort"
+
+// a terminated partnership keeps APPROVED, so it lists there with its own badge
+type ApplicationStatus = "APPROVED" | "PENDING" | "REJECTED"
+
+const STATUS_LABELS: Record<ApplicationStatus, string> = { APPROVED: "Đã duyệt", PENDING: "Chờ duyệt", REJECTED: "Bị từ chối" }
 
 const BASE_COLUMNS: Column<UserDto>[] = [
   { key: "userId", title: "Mã GV", hideable: true, render: (u) => <span className="font-mono text-xs text-muted-foreground">{u.userId?.substring(0, 8)}...</span> },
@@ -27,6 +31,9 @@ const BASE_COLUMNS: Column<UserDto>[] = [
     render: (u) => {
       if (u.isPartnershipTerminated) {
         return <Badge variant="destructive" className="bg-red-500 hover:bg-red-600">Chấm dứt hợp tác</Badge>
+      }
+      if (u.instructorApplicationStatus === "REJECTED") {
+        return <Badge variant="outline">Bị từ chối</Badge>
       }
       return u.isInstructorVerified ? (
         <Badge className="bg-green-500 hover:bg-green-600">Đã duyệt</Badge>
@@ -42,54 +49,36 @@ export function InstructorsPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [searchTerm, setSearchTerm] = React.useState("")
-  const [debouncedSearch, setDebouncedSearch] = React.useState("")
-  const [statusFilter, setStatusFilter] = React.useState("ALL")
+  const debouncedSearch = useDebouncedValue(searchTerm)
+  const [statusFilter, setStatusFilter] = React.useState<ApplicationStatus>("APPROVED")
   const [selectedInstructor, setSelectedInstructor] = React.useState<UserDto | null>(null)
   const [isDetailOpen, setIsDetailOpen] = React.useState(false)
-  const [isBanDialogOpen, setIsBanDialogOpen] = React.useState(false)
-  const [isUnbanConfirmOpen, setIsUnbanConfirmOpen] = React.useState(false)
   const [isTerminateDialogOpen, setIsTerminateDialogOpen] = React.useState(false)
-
-  const unbanMutation = useMutation({
-    mutationFn: (userId: string) => AuthService.unbanUser({ userId }),
-    onSuccess: () => {
-      toast.success("Mở khóa tài khoản thành công")
-      queryClient.invalidateQueries({ queryKey: ["instructors"] })
-      setIsUnbanConfirmOpen(false)
-    },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Đã xảy ra lỗi khi mở khóa tài khoản")
-    },
-  })
 
   const {
     page, pageSize, sortConfig, visibleColumns,
     handleSort, handleToggleColumn, handlePageChange, handlePageSizeChange
   } = useTableState(BASE_COLUMNS)
 
-  React.useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(searchTerm), 500)
-    return () => clearTimeout(t)
-  }, [searchTerm])
-
   const { data, isLoading } = useQuery({
-    queryKey: ["instructors", page, pageSize, debouncedSearch, statusFilter],
+    queryKey: ["instructors", page, pageSize, debouncedSearch, statusFilter, sortConfig],
     queryFn: () => UserService.getAllUsers({
       page, size: pageSize,
       query: debouncedSearch || undefined,
-      role: "INSTRUCTOR",
-      isInstructorVerified: statusFilter === "ALL" ? undefined : statusFilter === "approved",
+      instructorApplicationStatus: statusFilter,
+      sort: sortParam(sortConfig),
     }),
   })
 
   const verifyMutation = useMutation({
-    mutationFn: (id: string) => UserService.verifyInstructor({ id }),
+    // the application id is the applicant's user id on the backend
+    mutationFn: (id: string) => UserService.verifyInstructor({ applicationId: id }),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["instructors"] }); setIsDetailOpen(false) },
   })
 
   const rejectMutation = useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      UserService.rejectInstructor({ id, reason }),
+      UserService.rejectInstructor({ applicationId: id, reason }),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["instructors"] }); setIsDetailOpen(false) },
   })
 
@@ -119,34 +108,6 @@ export function InstructorsPage() {
           >
             <Eye className="h-4 w-4 text-primary" />
           </Button>
-
-          {instructor.status === 'BANNED' ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-950/20"
-              onClick={() => {
-                setSelectedInstructor(instructor)
-                setIsUnbanConfirmOpen(true)
-              }}
-              title="Mở khóa tài khoản"
-            >
-              <Unlock className="h-4 w-4" />
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-destructive hover:text-destructive hover:bg-destructive/10"
-              onClick={() => {
-                setSelectedInstructor(instructor)
-                setIsBanDialogOpen(true)
-              }}
-              title="Khóa tài khoản"
-            >
-              <Lock className="h-4 w-4" />
-            </Button>
-          )}
 
           {instructor.isInstructorVerified && !instructor.isPartnershipTerminated && (
             <Button
@@ -196,15 +157,16 @@ export function InstructorsPage() {
               value={searchTerm}
               onChange={e => { setSearchTerm(e.target.value); handlePageChange(1) }}
             />
-            <Select value={statusFilter} onValueChange={(val) => { setStatusFilter(val || "ALL"); handlePageChange(1) }}>
+            {/* items lets the trigger show the label instead of the raw status code */}
+            <Select items={STATUS_LABELS} value={statusFilter} onValueChange={(val) => { setStatusFilter((val as ApplicationStatus) || "APPROVED"); handlePageChange(1) }}>
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="Trạng thái" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
-                  <SelectItem value="ALL">Tất cả</SelectItem>
-                  <SelectItem value="approved">Đã duyệt</SelectItem>
-                  <SelectItem value="pending">Chờ duyệt</SelectItem>
+                  <SelectItem value="APPROVED">Đã duyệt</SelectItem>
+                  <SelectItem value="PENDING">Chờ duyệt</SelectItem>
+                  <SelectItem value="REJECTED">Bị từ chối</SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>
@@ -221,41 +183,6 @@ export function InstructorsPage() {
         onVerify={(id) => verifyMutation.mutate(id)}
         onReject={(id, reason) => rejectMutation.mutate({ id, reason })}
       />
-
-      {selectedInstructor && (
-        <BanUserDialog
-          isOpen={isBanDialogOpen}
-          onOpenChange={setIsBanDialogOpen}
-          userId={selectedInstructor.userId || ""}
-          userName={selectedInstructor.name || ""}
-          userRole="INSTRUCTOR"
-        />
-      )}
-
-      {selectedInstructor && (
-        <Dialog open={isUnbanConfirmOpen} onOpenChange={setIsUnbanConfirmOpen}>
-          <DialogContent className="sm:max-w-[400px]">
-            <DialogHeader>
-              <DialogTitle>Mở khóa tài khoản</DialogTitle>
-              <DialogDescription>
-                Bạn có chắc chắn muốn mở khóa cho tài khoản của giảng viên <span className="font-semibold text-foreground">{selectedInstructor.name}</span>? Giảng viên này sẽ khôi phục quyền truy cập vào hệ thống.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setIsUnbanConfirmOpen(false)} disabled={unbanMutation.isPending}>
-                Hủy
-              </Button>
-              <Button
-                className="bg-green-600 hover:bg-green-700 text-white"
-                onClick={() => selectedInstructor.userId && unbanMutation.mutate(selectedInstructor.userId)}
-                disabled={unbanMutation.isPending}
-              >
-                {unbanMutation.isPending ? "Đang xử lý..." : "Mở khóa"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
 
       {selectedInstructor && (
         <TerminatePartnershipDialog

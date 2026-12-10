@@ -5,6 +5,27 @@
 
 // ── Domain types ───────────────────────────────────────────────
 
+export interface DeviceTokenRequest {
+  fcmToken: string;
+  deviceInfo?: string;
+}
+
+export interface CreateNotificationRequest {
+  title: string;
+  message: string;
+  type?: string;
+  referenceId?: string;
+  actionUrl?: string;
+  metadata?: Record<string, Record<string, unknown>>;
+  userIds: string[];
+}
+
+export interface PaginatedMetadata {
+  page?: number;
+  limit?: number;
+  totalElements?: number;
+  totalPages?: number;
+}
 
 export interface UserNotificationResponse {
   id?: string;
@@ -17,4 +38,10 @@ export interface UserNotificationResponse {
   metadata?: Record<string, Record<string, unknown>>;
   isRead?: boolean;
   sentAt?: string;
+}
+
+export interface NotificationCountsResponse {
+  total?: number;
+  unread?: number;
+  byType?: Record<string, number>;
 }

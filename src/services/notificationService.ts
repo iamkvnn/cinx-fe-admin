@@ -11,6 +11,9 @@ import type {
   PaginatedApiResponse,
 } from '@/types';
 import type {
+  CreateNotificationRequest,
+  DeviceTokenRequest,
+  NotificationCountsResponse,
   UserNotificationResponse,
 } from '@/types';
 
@@ -45,8 +48,13 @@ export const NotificationService = {
     return data;
   },
 
-  async getNotifications({ page, size, query, sort }: { page?: number; size?: number; query?: string; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<UserNotificationResponse>> {
-    const { data } = await api.get('/api/v1/notifications', { params: { page, size, query, sort }, ...config });
+  async broadcast({ body }: { body: CreateNotificationRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post('/api/v1/notifications/broadcast', body, config);
+    return data;
+  },
+
+  async getNotifications({ page, size, query, isRead, type, sort }: { page?: number; size?: number; query?: string; isRead?: boolean; type?: string; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<UserNotificationResponse>> {
+    const { data } = await api.get('/api/v1/notifications', { params: { page, size, query, isRead, type, sort }, ...config });
     return data;
   },
 
@@ -55,8 +63,23 @@ export const NotificationService = {
     return data;
   },
 
+  /** Counts for the notification inbox: total, unread and per type */
+  async getCounts(config?: AxiosRequestConfig): Promise<ApiResponse<NotificationCountsResponse>> {
+    const { data } = await api.get('/api/v1/notifications/counts', config);
+    return data;
+  },
+
   async deleteNotification({ notificationId }: { notificationId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
     const { data } = await api.delete(`/api/v1/notifications/${notificationId}`, config);
+    return data;
+  },
+};
+
+// ── DeviceTokenService ──────────────────────────────────────────────
+export const DeviceTokenService = {
+
+  async register({ body }: { body: DeviceTokenRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post('/api/v1/notifications/device-tokens', body, config);
     return data;
   },
 };

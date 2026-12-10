@@ -3,7 +3,7 @@
 // DO NOT EDIT MANUALLY — regenerate from the OpenAPI spec
 // =============================================================
 
-import type { CourseResponse } from "./courseApi";
+import type { CourseResponse } from "./learningApi";
 
 // ── Domain types ───────────────────────────────────────────────
 

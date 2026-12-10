@@ -1,5 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
+import { login, refreshSession, requestStepUp } from '@/features/auth/session'
 import { showErrorToast } from '@/utils/errorHandler'
 
 declare module 'axios' {
@@ -10,113 +11,50 @@ declare module 'axios' {
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'https://api.shiny.id.vn'
 
-// ─── Main axios instance ────────────────────────────────────────────────────
 export const api = axios.create({
   baseURL: BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 })
 
-// ─── Separate instance for refresh (avoids interceptor loop) ────────────────
-const refreshApi = axios.create({
-  baseURL: BASE_URL,
-  headers: { 'Content-Type': 'application/json' },
+// ─── Request: the access token ──────────────────────────────────────────────
+api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  const { accessToken } = useAuthStore.getState()
+  if (accessToken && config.headers) config.headers['Authorization'] = `Bearer ${accessToken}`
+  return config
 })
 
-// ─── Queue management for concurrent requests during refresh ────────────────
-let isRefreshing = false
-let failedQueue: Array<{
-  resolve: (value: string) => void
-  reject: (reason?: unknown) => void
-}> = []
+type Retriable = InternalAxiosRequestConfig & { _retry?: boolean; _steppedUp?: boolean }
 
-function processQueue(error: unknown, token: string | null) {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error)
-    } else {
-      prom.resolve(token as string)
-    }
-  })
-  failedQueue = []
-}
-
-// ─── Request interceptor: attach access token ───────────────────────────────
-api.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    const { accessToken } = useAuthStore.getState()
-    if (accessToken && config.headers) {
-      config.headers['Authorization'] = `Bearer ${accessToken}`
-    }
-    return config
-  },
-  (error) => Promise.reject(error)
-)
-
-// ─── Response interceptor: handle 401 → refresh token ──────────────────────
+// ─── Response: 401 → renew once; MFA_STEP_UP_REQUIRED → ask for a TOTP, then retry once ──
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as InternalAxiosRequestConfig & {
-      _retry?: boolean
-    }
+    const request = error.config as Retriable | undefined
+    const code = (error.response?.data as { code?: string } | undefined)?.code
 
-    if (error.response?.status !== 401 || originalRequest?._retry) {
-      if (!originalRequest?.skipToast) {
-        showErrorToast(error)
+    if (code === 'MFA_STEP_UP_REQUIRED' && request && !request._steppedUp) {
+      request._steppedUp = true
+      if (await requestStepUp()) {
+        request.headers['Authorization'] = `Bearer ${useAuthStore.getState().accessToken}`
+        return api(request)
       }
       return Promise.reject(error)
     }
 
-    const { refreshToken, setTokens, clearTokens } = useAuthStore.getState()
-
-    // Nếu không có refresh token → logout ngay
-    if (!refreshToken) {
-      clearTokens()
-      window.location.href = '/login'
+    if (error.response?.status === 401 && request && !request._retry) {
+      request._retry = true
+      const sent = request.headers['Authorization']?.toString().replace(/^Bearer /, '')
+      const token = await refreshSession(sent)
+      if (token) {
+        request.headers['Authorization'] = `Bearer ${token}`
+        return api(request)
+      }
+      // the session is gone (the renew cleared it) unless the network failed: then the guards or the next call decide
+      if (!useAuthStore.getState().session) login()
       return Promise.reject(error)
     }
 
-    // Nếu đang trong quá trình refresh → xếp hàng chờ
-    if (isRefreshing) {
-      return new Promise<string>((resolve, reject) => {
-        failedQueue.push({ resolve, reject })
-      })
-        .then((newToken) => {
-          if (originalRequest.headers) {
-            originalRequest.headers['Authorization'] = `Bearer ${newToken}`
-          }
-          return api(originalRequest)
-        })
-        .catch((err) => Promise.reject(err))
-    }
-
-    // Bắt đầu refresh
-    originalRequest._retry = true
-    isRefreshing = true
-
-    try {
-      const response = await refreshApi.post<{
-        data: { accessToken: string; refreshToken: string }
-      }>('/api/v1/auth/refresh-token', { token: refreshToken })
-
-      const newTokens = response.data.data
-      setTokens(newTokens)
-      processQueue(null, newTokens.accessToken)
-
-      if (originalRequest.headers) {
-        originalRequest.headers['Authorization'] = `Bearer ${newTokens.accessToken}`
-      }
-      return api(originalRequest)
-    } catch (refreshError) {
-      processQueue(refreshError, null)
-      clearTokens()
-      if (!originalRequest?.skipToast) {
-        showErrorToast(refreshError)
-      }
-      window.location.href = '/login'
-      return Promise.reject(refreshError)
-    } finally {
-      isRefreshing = false
-    }
+    if (!request?.skipToast) showErrorToast(error)
+    return Promise.reject(error)
   }
 )

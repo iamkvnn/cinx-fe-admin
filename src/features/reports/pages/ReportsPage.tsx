@@ -87,11 +87,12 @@ export function ReportsPage() {
         success: raw.success,
         message: raw.message,
         data: raw.data || [],
+        // the backend nests paging under meta (PaginationWrapper)
         meta: {
-          page: raw.page ?? 1,
-          limit: raw.size ?? 10,
-          totalElements: raw.totalElements ?? 0,
-          totalPages: raw.totalPages ?? 0,
+          page: raw.meta?.page ?? 1,
+          limit: raw.meta?.limit ?? pageSize,
+          totalElements: raw.meta?.totalElements ?? 0,
+          totalPages: raw.meta?.totalPages ?? 0,
         }
       } as PaginatedApiResponse<AdminReportResponse>
     },

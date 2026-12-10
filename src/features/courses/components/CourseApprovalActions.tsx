@@ -10,6 +10,8 @@ interface CourseApprovalActionsProps {
   rejectPending: boolean
   onApprove: () => void
   onReject: (reason: string) => void
+  /** The review-notes panel owns the rejection; the header then only approves. */
+  hideReject?: boolean
 }
 
 export function CourseApprovalActions({
@@ -18,6 +20,7 @@ export function CourseApprovalActions({
   rejectPending,
   onApprove,
   onReject,
+  hideReject = false,
 }: CourseApprovalActionsProps) {
   const [rejectReason, setRejectReason] = React.useState("")
   const [isRejectOpen, setIsRejectOpen] = React.useState(false)
@@ -31,7 +34,7 @@ export function CourseApprovalActions({
 
   return (
     <div className="flex gap-2">
-      <Dialog open={isRejectOpen} onOpenChange={setIsRejectOpen}>
+      {!hideReject && <Dialog open={isRejectOpen} onOpenChange={setIsRejectOpen}>
         <DialogTrigger
           render={
             <Button variant="destructive">
@@ -61,7 +64,7 @@ export function CourseApprovalActions({
             </Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
+      </Dialog>}
 
       <Button
         className="bg-green-600 hover:bg-green-700 text-white"

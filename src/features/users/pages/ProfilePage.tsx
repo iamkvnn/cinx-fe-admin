@@ -8,12 +8,10 @@ import {
   Mail, 
   Phone, 
   Lock, 
-  CheckCircle, 
-  Shield, 
-  Calendar, 
+  CheckCircle,
+  Shield,
+  Calendar,
   KeyRound,
-  Eye,
-  EyeOff,
   Camera,
   Loader2
 } from "lucide-react"
@@ -24,8 +22,11 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { UserService, AuthService, PresignedUrlService } from "@/services"
+import { PresignedUrlService, UserService } from "@/services"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useAuthStore } from "@/features/auth/store/useAuthStore"
+import { roleLabel } from "@/features/auth/claims"
+import { changePassword } from "@/features/auth/session"
 
 // Zod schemas for validation
 const profileSchema = z.object({
@@ -34,28 +35,13 @@ const profileSchema = z.object({
   gender: z.enum(["MALE", "FEMALE"]).optional(),
 })
 
-const passwordSchema = z.object({
-  oldPassword: z.string().min(6, "Mật khẩu hiện tại phải từ 6 ký tự"),
-  newPassword: z.string().min(6, "Mật khẩu mới phải từ 6 ký tự"),
-  confirmPassword: z.string().min(6, "Xác nhận mật khẩu phải từ 6 ký tự"),
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Mật khẩu xác nhận không khớp",
-  path: ["confirmPassword"],
-})
-
 type ProfileFormData = z.infer<typeof profileSchema>
-type PasswordFormData = z.infer<typeof passwordSchema>
 
 export function ProfilePage() {
   const queryClient = useQueryClient()
+  const claims = useAuthStore((state) => state.claims)
   const [profileSuccess, setProfileSuccess] = React.useState<string | null>(null)
   const [profileError, setProfileError] = React.useState<string | null>(null)
-  const [passwordSuccess, setPasswordSuccess] = React.useState<string | null>(null)
-  const [passwordError, setPasswordError] = React.useState<string | null>(null)
-  
-  const [showOldPass, setShowOldPass] = React.useState(false)
-  const [showNewPass, setShowNewPass] = React.useState(false)
-  const [showConfirmPass, setShowConfirmPass] = React.useState(false)
 
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const [uploadingAvatar, setUploadingAvatar] = React.useState(false)
@@ -143,15 +129,6 @@ export function ProfilePage() {
     resolver: zodResolver(profileSchema),
   })
 
-  const {
-    register: registerPassword,
-    handleSubmit: handleSubmitPassword,
-    reset: resetPassword,
-    formState: { errors: passwordErrors },
-  } = useForm<PasswordFormData>({
-    resolver: zodResolver(passwordSchema),
-  })
-
   // Set default values when user is loaded
   React.useEffect(() => {
     if (currentUser) {
@@ -185,42 +162,10 @@ export function ProfilePage() {
     }
   })
 
-  const changePasswordMutation = useMutation({
-    mutationFn: (body: PasswordFormData) => {
-      return AuthService.changePassword({
-        body: {
-          email: currentUser?.email || "",
-          oldPassword: body.oldPassword,
-          newPassword: body.newPassword,
-        }
-      })
-    },
-    onSuccess: (res) => {
-      if (res.success) {
-        setPasswordSuccess("Đổi mật khẩu thành công!")
-        setPasswordError(null)
-        resetPassword()
-      } else {
-        setPasswordError(res.message || "Đổi mật khẩu thất bại.")
-        setPasswordSuccess(null)
-      }
-    },
-    onError: (err: any) => {
-      setPasswordError(err?.response?.data?.message || "Đã xảy ra lỗi khi đổi mật khẩu.")
-      setPasswordSuccess(null)
-    }
-  })
-
   const onUpdateProfile = (data: ProfileFormData) => {
     setProfileSuccess(null)
     setProfileError(null)
     updateProfileMutation.mutate(data)
-  }
-
-  const onChangePassword = (data: PasswordFormData) => {
-    setPasswordSuccess(null)
-    setPasswordError(null)
-    changePasswordMutation.mutate(data)
   }
 
   if (isLoading) {
@@ -298,7 +243,7 @@ export function ProfilePage() {
               <div className="flex items-center justify-center gap-1.5 mt-1 text-sm text-muted-foreground">
                 <Shield className="h-3.5 w-3.5 text-primary" />
                 <span className="font-semibold text-primary uppercase text-xs tracking-wider">
-                  {currentUser.role === 'ADMIN' ? 'Quản trị viên' : currentUser.role}
+                  {roleLabel(claims)}
                 </span>
               </div>
             </div>
@@ -430,102 +375,17 @@ export function ProfilePage() {
                 <CardHeader>
                   <CardTitle className="text-lg">Thay đổi mật khẩu</CardTitle>
                   <CardDescription>
-                    Đảm bảo mật khẩu của bạn có độ bảo mật cao để bảo vệ tài khoản khỏi xâm nhập.
+                    Mật khẩu đổi tại đây. Xác thực 2 lớp (TOTP) là bắt buộc với tài khoản quản trị.
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleSubmitPassword(onChangePassword)} className="space-y-4">
-                    {passwordSuccess && (
-                      <Alert className="border-green-500/20 bg-green-500/5 text-green-600 dark:text-green-400">
-                        <CheckCircle className="h-4 w-4 shrink-0" />
-                        <AlertTitle>Thành công</AlertTitle>
-                        <AlertDescription>{passwordSuccess}</AlertDescription>
-                      </Alert>
-                    )}
-
-                    {passwordError && (
-                      <Alert variant="destructive">
-                        <AlertTitle>Lỗi đổi mật khẩu</AlertTitle>
-                        <AlertDescription>{passwordError}</AlertDescription>
-                      </Alert>
-                    )}
-
-                    <div className="space-y-2">
-                      <Label htmlFor="oldPassword">Mật khẩu hiện tại</Label>
-                      <div className="relative">
-                        <KeyRound className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                          id="oldPassword" 
-                          type={showOldPass ? "text" : "password"} 
-                          className="pl-9 pr-10" 
-                          placeholder="Nhập mật khẩu đang sử dụng"
-                          {...registerPassword("oldPassword")} 
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowOldPass(!showOldPass)}
-                          className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
-                        >
-                          {showOldPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
-                      </div>
-                      {passwordErrors.oldPassword && (
-                        <p className="text-xs text-destructive">{passwordErrors.oldPassword.message}</p>
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="newPassword">Mật khẩu mới</Label>
-                      <div className="relative">
-                        <KeyRound className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                          id="newPassword" 
-                          type={showNewPass ? "text" : "password"} 
-                          className="pl-9 pr-10" 
-                          placeholder="Ít nhất 6 ký tự"
-                          {...registerPassword("newPassword")} 
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowNewPass(!showNewPass)}
-                          className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
-                        >
-                          {showNewPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
-                      </div>
-                      {passwordErrors.newPassword && (
-                        <p className="text-xs text-destructive">{passwordErrors.newPassword.message}</p>
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="confirmPassword">Xác nhận mật khẩu mới</Label>
-                      <div className="relative">
-                        <KeyRound className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                          id="confirmPassword" 
-                          type={showConfirmPass ? "text" : "password"} 
-                          className="pl-9 pr-10" 
-                          placeholder="Nhập lại mật khẩu mới"
-                          {...registerPassword("confirmPassword")} 
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowConfirmPass(!showConfirmPass)}
-                          className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
-                        >
-                          {showConfirmPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </button>
-                      </div>
-                      {passwordErrors.confirmPassword && (
-                        <p className="text-xs text-destructive">{passwordErrors.confirmPassword.message}</p>
-                      )}
-                    </div>
-
-                    <Button type="submit" disabled={changePasswordMutation.isPending} className="w-full md:w-auto">
-                      {changePasswordMutation.isPending ? "Đang đổi mật khẩu..." : "Thay đổi mật khẩu"}
-                    </Button>
-                  </form>
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Bấm nút dưới đây để đặt mật khẩu mới; các thiết bị khác sẽ bị đăng xuất. Với thao tác nhạy cảm, hệ thống sẽ hỏi lại mã 6 số từ ứng dụng xác thực (hiệu lực 15 phút).
+                  </p>
+                  <Button onClick={() => void changePassword("/profile")} className="w-full md:w-auto gap-2">
+                    <KeyRound className="h-4 w-4" />
+                    Đổi mật khẩu
+                  </Button>
                 </CardContent>
               </Card>
             </TabsContent>

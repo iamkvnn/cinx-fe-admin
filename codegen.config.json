@@ -2,7 +2,7 @@
   "services": [
     {
       "name": "auth",
-      "input": "https://api.shiny.id.vn/v3/api-docs/auth",
+      "input": "http://localhost:9090/v3/api-docs/auth",
       "typesDir": "src/types",
       "servicesDir": "src/services",
       "typesFilename": "auth.ts",
@@ -20,7 +20,7 @@
     },
     {
       "name": "user",
-      "input": "https://api.shiny.id.vn/v3/api-docs/user",
+      "input": "http://localhost:9090/v3/api-docs/user",
       "typesDir": "src/types",
       "servicesDir": "src/services",
       "typesFilename": "userApi.ts",
@@ -34,26 +34,8 @@
       "enumStyle": "union"
     },
     {
-      "name": "course",
-      "input": "https://api.shiny.id.vn/v3/api-docs/course",
-      "typesDir": "src/types",
-      "servicesDir": "src/services",
-      "typesFilename": "courseApi.ts",
-      "serviceFilename": "courseService.ts",
-      "typesImport": "@/types",
-      "sharedImport": "@/types",
-      "axiosImport": "@/lib/axios",
-      "axiosClientName": "api",
-      "axiosClientImport": "named",
-      "paramsStyle": "object",
-      "enumStyle": "union",
-      "excludeTags": [
-        "presigned-url-controller"
-      ]
-    },
-    {
       "name": "learning",
-      "input": "https://api.shiny.id.vn/v3/api-docs/learning",
+      "input": "http://localhost:9090/v3/api-docs/learning",
       "typesDir": "src/types",
       "servicesDir": "src/services",
       "typesFilename": "learningApi.ts",
@@ -70,12 +52,12 @@
       ]
     },
     {
-      "name": "enrollment",
-      "input": "https://api.shiny.id.vn/v3/api-docs/enrollment",
+      "name": "commerce",
+      "input": "http://localhost:9090/v3/api-docs/commerce",
       "typesDir": "src/types",
       "servicesDir": "src/services",
-      "typesFilename": "enrollmentApi.ts",
-      "serviceFilename": "enrollmentService.ts",
+      "typesFilename": "commerceApi.ts",
+      "serviceFilename": "commerceService.ts",
       "typesImport": "@/types",
       "sharedImport": "@/types",
       "axiosImport": "@/lib/axios",
@@ -86,7 +68,7 @@
     },
     {
       "name": "notification",
-      "input": "https://api.shiny.id.vn/v3/api-docs/notification",
+      "input": "http://localhost:9090/v3/api-docs/notification",
       "typesDir": "src/types",
       "servicesDir": "src/services",
       "typesFilename": "notificationApi.ts",
@@ -100,12 +82,12 @@
       "enumStyle": "union"
     },
     {
-      "name": "social",
-      "input": "https://api.shiny.id.vn/v3/api-docs/social",
+      "name": "reporting",
+      "input": "http://localhost:9090/v3/api-docs/reporting",
       "typesDir": "src/types",
       "servicesDir": "src/services",
-      "typesFilename": "socialApi.ts",
-      "serviceFilename": "socialService.ts",
+      "typesFilename": "reportingApi.ts",
+      "serviceFilename": "reportingService.ts",
       "typesImport": "@/types",
       "sharedImport": "@/types",
       "axiosImport": "@/lib/axios",

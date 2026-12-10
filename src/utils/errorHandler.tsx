@@ -21,8 +21,15 @@ export interface ProblemDetail {
   message?: string // fallback for other formats
 }
 
+// codes whose backend detail is a fixed English phrase; the mapped Vietnamese message is shown instead
+const MAPPED_MESSAGE_WINS = new Set(["MFA_STEP_UP_REQUIRED"])
+
 export const ERROR_CODE_MAP: Record<string, { title: string; message: string }> = {
   // Common Codes
+  MFA_STEP_UP_REQUIRED: {
+    title: "Cần xác thực 2 lớp",
+    message: "Thay đổi này cần mã xác thực 2 lớp nhập trong 15 phút gần nhất. Nhập mã 6 số từ ứng dụng xác thực để tiếp tục."
+  },
   RESOURCE_NOT_FOUND: {
     title: "Không tìm thấy",
     message: "Tài nguyên bạn yêu cầu không tồn tại hoặc đã bị xóa."
@@ -144,6 +151,10 @@ export const ERROR_CODE_MAP: Record<string, { title: string; message: string }> 
   INSTRUCTOR_ACCESS_REQUIRED: {
     title: "Yêu cầu quyền giảng viên",
     message: "Chỉ giảng viên của khóa học mới có quyền thực hiện."
+  },
+  CATEGORY_IN_USE: {
+    title: "Danh mục đang được dùng",
+    message: "Còn khoá học hoặc bản nháp thuộc danh mục này. Chuyển chúng sang danh mục khác rồi xoá lại."
   },
 
   // Order, Voucher, Payment Codes
@@ -315,7 +326,7 @@ export function parseApiError(error: unknown): { title: string; message: string;
         const mapped = ERROR_CODE_MAP[data.code]
         title = mapped.title
         // Use backend detail if it's a specific message, otherwise use mapped description
-        message = data.detail && data.detail !== data.code ? data.detail : mapped.message
+        message = data.detail && data.detail !== data.code && !MAPPED_MESSAGE_WINS.has(data.code) ? data.detail : mapped.message
       } else if (data.title || data.detail) {
         // 2. Standard ProblemDetail fallback
         title = data.title || title

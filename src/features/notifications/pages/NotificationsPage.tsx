@@ -12,10 +12,11 @@ import { useTableState } from "@/hooks/useTableState"
 import { NotificationService } from "@/services"
 import type { UserNotificationResponse, PaginatedApiResponse } from "@/types"
 import { getNotificationFrontendUrl, getNotificationTypeLabel } from "@/utils/notificationHelper"
+import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 
 const COLUMNS: Column<UserNotificationResponse>[] = [
   {
-    key: "title", title: "Tiêu đề", sortable: true, render: (n) => (
+    key: "title", title: "Tiêu đề", render: (n) => (
       <div className="flex items-center gap-2">
         {n.isRead ? <MailOpen className="h-4 w-4 text-muted-foreground shrink-0" /> : <Mail className="h-4 w-4 text-primary shrink-0" />}
         <span className={n.isRead ? "text-muted-foreground" : "font-medium"}>{n.title}</span>
@@ -41,13 +42,8 @@ export function NotificationsPage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [searchTerm, setSearchTerm] = React.useState("")
-  const [debouncedSearch, setDebouncedSearch] = React.useState("")
+  const debouncedSearch = useDebouncedValue(searchTerm)
   const [selectedNotification, setSelectedNotification] = React.useState<UserNotificationResponse | null>(null)
-
-  React.useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(searchTerm), 500)
-    return () => clearTimeout(t)
-  }, [searchTerm])
 
   const {
     page, pageSize, sortConfig, visibleColumns,

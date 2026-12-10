@@ -32,21 +32,11 @@ src/
 │   ├── shared/        # Shared components between pages
 │   └── ui/            # Basic UI components from Shadcn (Button, Dialog, Table, etc.)
 ├── config/            # Environment variable configuration
-├── features/          # Core feature modules (Feature-based structure)
-│   ├── auth/          # Authentication, forgot password, OAuth2
-│   ├── categories/    # Course category management
-│   ├── courses/       # Course approval and course list management
-│   ├── dashboard/     # Overview dashboard with revenue/user statistics and charts
-│   ├── instructors/   # Instructor approval requests and management
-│   ├── notifications/ # Notification management and real-time alerts
-│   ├── policies/      # Terms and policy management
-│   ├── reports/       # User reports and abuse/ticket handling
-│   ├── users/         # Student/user management and Admin profile
-│   └── vouchers/      # Discount/coupon management
+├── features/          # Feature modules, one folder per admin area (`ls src/features`; routes in docs/screens.md)
 ├── hooks/             # Global custom React hooks
 ├── layouts/           # Page layouts (AdminLayout, AuthLayout)
 ├── lib/               # Third-party library configurations (Axios client, QueryClient)
-├── services/          # Automatically generated API services from Swagger
+├── services/          # API services generated from the gateway's OpenAPI documents
 ├── styles/            # Global styles and CSS configurations
 ├── types/             # TypeScript types (both auto-generated and manual)
 └── utils/             # Helper utility functions
@@ -58,7 +48,7 @@ src/
 
 This project integrates the `@iamkvnn/swagger-ts-codegen` tool to automatically generate API client functions (services) and type definitions (types) from the backend Swagger/OpenAPI documentation.
 
-Detailed configuration can be found in [codegen.config.json](file:///d:/University/Third/TLCN/cinx-fe-admin/codegen.config.json).
+Detailed configuration can be found in [codegen.config.json](codegen.config.json); the workflow and its pitfalls are in [docs/api-codegen.md](docs/api-codegen.md). All docs are indexed in [docs/README.md](docs/README.md).
 
 ### How to synchronize/regenerate API code:
 Whenever backend APIs change, run the following command to update client code:
@@ -67,16 +57,14 @@ Whenever backend APIs change, run the following command to update client code:
 pnpm swagger-generate
 ```
 
-This command scans the Swagger documents defined at:
-*   Auth: `https://api.shiny.id.vn/v3/api-docs/auth`
-*   User: `https://api.shiny.id.vn/v3/api-docs/user`
-*   Course: `https://api.shiny.id.vn/v3/api-docs/course`
-*   Learning: `https://api.shiny.id.vn/v3/api-docs/learning`
-*   Enrollment: `https://api.shiny.id.vn/v3/api-docs/enrollment`
-*   Notification: `https://api.shiny.id.vn/v3/api-docs/notification`
-*   Social: `https://api.shiny.id.vn/v3/api-docs/social`
+This command reads the OpenAPI documents the gateway serves (`services[].input` in `codegen.config.json`), so the
+backend stack must be running with the gateway on `http://localhost:9090`. The services it covers are listed in that
+file (`grep '"name"' codegen.config.json`); each document is at `/v3/api-docs/<service>`.
 
 Then it generates matching clients and interfaces inside `src/services` and `src/types`.
+
+**Shared types.** A run writes `src/types/shared.ts`, which the repository does not keep: the wrappers live in
+`src/types/api.ts`. See [`docs/api-codegen.md`](docs/api-codegen.md) § Pitfalls.
 
 ---
 
@@ -95,11 +83,8 @@ pnpm install
 ### 3. Environment Variable Configuration
 Create or edit the `.env` file in the root directory:
 ```env
-# Backend API URL (defaults to https://api.shiny.id.vn if empty)
-VITE_API_URL=https://api.shiny.id.vn
-
-# Google OAuth Client ID for logging in via Google accounts
-VITE_GOOGLE_CLIENT_ID=
+# Gateway URL the app calls; empty falls back to the default in src/config/env.ts
+VITE_API_URL=http://localhost:9090
 
 # Docker Settings
 DOCKERHUB_USERNAME=

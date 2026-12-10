@@ -1,17 +1,18 @@
 import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Layers, Users2, DollarSign } from "lucide-react"
+import { Layers, DollarSign } from "lucide-react"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { StatisticsService, UserStatisticsService, CourseStatisticsService } from "@/services"
+import { CourseStatisticsService } from "@/services"
+import type { AdminOverviewResponse } from "@/types"
 
+import { ReportingApi } from "../api/reporting"
 import { DashboardFilters } from "../components/DashboardFilters"
 import { KPICards } from "../components/KPICards"
 import { FinancialsTab } from "../components/FinancialsTab"
 import { CoursesTab } from "../components/CoursesTab"
-import { UsersTab } from "../components/UsersTab"
 import {
   formatDateObj, formatMonthObj, addDays, addMonths,
   getMonthDifference, getLastDayOfMonth
@@ -202,16 +203,16 @@ export function DashboardPage() {
     ? getLastDayOfMonth(endMonthStr)
     : endDateStr
 
-  // 1. Fetch Platform overview
-  const { data: platformData, isLoading: isLoadingPlatform } = useQuery({
-    queryKey: ["admin-platform-overview", timeGroup, queryStartDate, queryEndDate],
-    queryFn: () => StatisticsService.getAdminOverview({ groupBy: timeGroup, startDate: queryStartDate, endDate: queryEndDate })
+  // 1. Revenue and orders: all-time totals from reporting; no backend serves ranged series, so the date filter does not apply
+  const { data: financeData, isLoading: isLoadingPlatform } = useQuery({
+    queryKey: ["reporting-finance-overview"],
+    queryFn: () => ReportingApi.getFinanceOverview()
   })
 
-  // 2. Fetch User statistics
-  const { data: userData, isLoading: isLoadingUser } = useQuery({
-    queryKey: ["admin-user-overview", timeGroup, queryStartDate, queryEndDate],
-    queryFn: () => UserStatisticsService.getOverview({ groupBy: timeGroup, startDate: queryStartDate, endDate: queryEndDate })
+  // 2. Fetch account counters (reporting has no per-range or per-role user series)
+  const { data: reportingData, isLoading: isLoadingUser } = useQuery({
+    queryKey: ["reporting-overview"],
+    queryFn: () => ReportingApi.getOverview()
   })
 
   // 3. Fetch Course statistics
@@ -220,8 +221,14 @@ export function DashboardPage() {
     queryFn: () => CourseStatisticsService.getAdminOverview({ groupBy: timeGroup, startDate: queryStartDate, endDate: queryEndDate })
   })
 
-  const platformOverview = platformData?.data
-  const userOverview = userData?.data
+  const finance = financeData?.data
+  const platformOverview: AdminOverviewResponse = {
+    totalGrossRevenue: finance?.paidRevenue,
+    paidOrdersInRange: finance?.paidOrders,
+    totalOrders: undefined,
+    enrollmentsInRange: reportingData?.data?.enrollments,
+  }
+  const activeAccounts = reportingData?.data?.activeAccounts
   const courseOverview = courseData?.data
 
   const isAnyLoading = isLoadingPlatform || isLoadingUser || isLoadingCourse
@@ -244,12 +251,6 @@ export function DashboardPage() {
     "Lượt đăng ký": item.enrollmentCount || 0,
   })) || []
 
-  // Format user time series
-  const userChartData = userOverview?.newUsersByTime?.map((item) => ({
-    name: item.label || "",
-    "Học viên mới": item.value || 0,
-  })) || []
-
   // Format course creation time series
   const courseChartData = courseOverview?.createdCoursesByTime?.map((item) => ({
     name: item.label || "",
@@ -259,7 +260,7 @@ export function DashboardPage() {
   // Calculate paid order conversion rate
   const paymentRate = (platformOverview?.totalOrders && platformOverview?.paidOrdersInRange)
     ? Math.round((platformOverview.paidOrdersInRange / platformOverview.totalOrders) * 100)
-    : 0
+    : null
 
   return (
     <div className="space-y-6">
@@ -331,7 +332,7 @@ export function DashboardPage() {
           {/* Top 4 Main KPI Cards */}
           <KPICards
             platformOverview={platformOverview}
-            userOverview={userOverview}
+            activeAccounts={activeAccounts}
             courseOverview={courseOverview}
             totalCourses={totalCourses}
           />
@@ -344,9 +345,6 @@ export function DashboardPage() {
               </TabsTrigger>
               <TabsTrigger value="courses" className="flex items-center gap-2">
                 <Layers className="h-4 w-4" /> Khóa học & Đăng ký
-              </TabsTrigger>
-              <TabsTrigger value="users" className="flex items-center gap-2">
-                <Users2 className="h-4 w-4" /> Học viên & Giảng viên
               </TabsTrigger>
             </TabsList>
 
@@ -370,13 +368,6 @@ export function DashboardPage() {
               />
             </TabsContent>
 
-            {/* Tab 3: Users */}
-            <TabsContent value="users" className="space-y-4 outline-none">
-              <UsersTab
-                userOverview={userOverview}
-                userChartData={userChartData}
-              />
-            </TabsContent>
           </Tabs>
         </>
       )}

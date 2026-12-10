@@ -10,70 +10,33 @@ import type {
   ApiResponse,
 } from '@/types';
 import type {
-  AuthRequestDto,
   BanUserRequest,
-  ChangePasswordRequest,
-  OAuthRequest,
-  RefreshTokenRequest,
-  RegisterRequest,
-  ResetPasswordRequest,
-  SendOtpRequest,
-  TokenResponseDto,
-  VerifyEmailRequest,
+  IdentityAccountResponse,
+  UpdateRolesRequest,
 } from '@/types';
 
 // ─────────────────────────────────────────────────────────────────
 
-// ── AuthService ──────────────────────────────────────────────
-export const AuthService = {
+// ── IdentityService ──────────────────────────────────────────────
+export const IdentityService = {
 
-  async unbanUser({ userId }: { userId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post(`/api/v1/auth/${userId}/unban`, undefined, config);
+  async updateRoles({ userId, body }: { userId: string; body: UpdateRolesRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<IdentityAccountResponse>> {
+    const { data } = await api.put(`/api/v1/identity/accounts/${userId}/roles`, body, config);
     return data;
   },
 
-  async banUser({ userId, body }: { userId: string; body: BanUserRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post(`/api/v1/auth/${userId}/ban`, body, config);
+  async suspend({ userId, body }: { userId: string; body: BanUserRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<IdentityAccountResponse>> {
+    const { data } = await api.post(`/api/v1/identity/accounts/${userId}/suspend`, body, config);
     return data;
   },
 
-  async verifyOtp({ body }: { body: VerifyEmailRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post('/api/v1/auth/verify-otp', body, config);
+  async reactivate({ userId }: { userId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<IdentityAccountResponse>> {
+    const { data } = await api.post(`/api/v1/identity/accounts/${userId}/reactivate`, undefined, config);
     return data;
   },
 
-  async resendOtp({ body }: { body: SendOtpRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post('/api/v1/auth/send-otp', body, config);
-    return data;
-  },
-
-  async resetPassword({ body }: { body: ResetPasswordRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post('/api/v1/auth/reset-password', body, config);
-    return data;
-  },
-
-  async register({ body }: { body: RegisterRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post('/api/v1/auth/register', body, config);
-    return data;
-  },
-
-  async refreshToken({ body }: { body: RefreshTokenRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<TokenResponseDto>> {
-    const { data } = await api.post('/api/v1/auth/refresh-token', body, config);
-    return data;
-  },
-
-  async login({ body }: { body: AuthRequestDto }, config?: AxiosRequestConfig): Promise<ApiResponse<TokenResponseDto>> {
-    const { data } = await api.post('/api/v1/auth/login', body, config);
-    return data;
-  },
-
-  async loginWithGoogle({ body }: { body: OAuthRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<TokenResponseDto>> {
-    const { data } = await api.post('/api/v1/auth/login/google', body, config);
-    return data;
-  },
-
-  async changePassword({ body }: { body: ChangePasswordRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post('/api/v1/auth/change-password', body, config);
+  async findAccount({ userId }: { userId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<IdentityAccountResponse>> {
+    const { data } = await api.get(`/api/v1/identity/accounts/${userId}`, config);
     return data;
   },
 };

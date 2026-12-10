@@ -1,200 +1,256 @@
 import * as React from "react"
-import { Plus, Edit2, Trash2 } from "lucide-react"
+import { Plus, Edit2 } from "lucide-react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Switch } from "@/components/ui/switch"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { DataTableWrapper } from "@/components/shared/data-table"
 import type { Column } from "@/components/shared/data-table"
 import { useTableState } from "@/hooks/useTableState"
-import { VoucherService } from "@/services"
-import type { VoucherResponse, PaginatedApiResponse } from "@/types"
+import type { PaginatedApiResponse } from "@/types"
 import { DateTimePicker } from "@/components/ui/date-time-picker"
+import { VoucherApi, type DiscountType, type Voucher, type VoucherInput } from "../api/vouchers"
 
-const formatPrice = (price: number | undefined) =>
-  price === undefined ? "0 ₫" : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(price)
+const formatPrice = (price: number | null | undefined) =>
+  price === null || price === undefined ? "—" : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(price)
+
+/** Commerce keeps voucher times as UTC wall times without an offset. */
+const fromUtc = (d: string) => new Date(/(Z|[+-]\d\d:\d\d)$/.test(d) ? d : `${d}Z`)
 
 const formatDate = (d: string | undefined) =>
-  d ? new Date(d).toLocaleDateString("vi-VN") : ""
+  d ? fromUtc(d).toLocaleDateString("vi-VN") : ""
 
-const BASE_COLUMNS: Column<VoucherResponse>[] = [
-  { key: "code", title: "Mã Code", sortable: true, render: (v) => <span className="font-mono font-medium">{v.code}</span> },
-  { key: "description", title: "Mô tả", render: (v) => <span className="text-muted-foreground">{v.description || "-"}</span> },
-  { key: "discountAmount", title: "Mức giảm", render: (v) => <span>{v.discountAmount}%</span> },
-  { key: "minPurchaseAmount", title: "Đơn tối thiểu", render: (v) => formatPrice(v.minPurchaseAmount as any) },
-  { key: "maxDiscountAmount", title: "Giảm tối đa", render: (v) => formatPrice(v.maxDiscountAmount as any) },
-  { key: "quantity", title: "Số lượng", hideable: true, render: (v) => <span>{v.quantity ?? "∞"}</span> },
-  { key: "validFrom", title: "Từ ngày", hideable: true, render: (v) => formatDate(v.validFrom as any) },
-  { key: "validTo", title: "Đến ngày", render: (v) => formatDate(v.validTo as any) },
+/** The picker's local "YYYY-MM-DDTHH:mm" for a stored UTC time. */
+function toPickerValue(d: string) {
+  const t = fromUtc(d)
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`
+}
+
+const DISCOUNT_TYPES: Record<DiscountType, string> = { PERCENT: "Theo phần trăm", FIXED: "Số tiền cố định" }
+
+const formatDiscount = (v: Voucher) => v.discountType === "PERCENT" ? `${v.discountValue}%` : formatPrice(v.discountValue)
+
+interface FormState {
+  code: string
+  discountType: DiscountType
+  discountValue: string
+  maxDiscountAmount: string
+  minimumEligibleAmount: string
+  minimumEligibleItems: string
+  totalUsageLimit: string
+  perUserLimit: string
+  firstPurchaseOnly: boolean
+  validFrom: string
+  validTo: string
+}
+
+const EMPTY_FORM: FormState = {
+  code: "", discountType: "PERCENT", discountValue: "", maxDiscountAmount: "", minimumEligibleAmount: "0",
+  minimumEligibleItems: "0", totalUsageLimit: "100", perUserLimit: "1", firstPurchaseOnly: false, validFrom: "", validTo: "",
+}
+
+function toForm(v: Voucher): FormState {
+  return {
+    code: v.code, discountType: v.discountType, discountValue: String(v.discountValue),
+    maxDiscountAmount: v.maxDiscountAmount === null ? "" : String(v.maxDiscountAmount),
+    minimumEligibleAmount: String(v.minimumEligibleAmount), minimumEligibleItems: String(v.minimumEligibleItems),
+    totalUsageLimit: String(v.totalUsageLimit), perUserLimit: String(v.perUserLimit), firstPurchaseOnly: v.firstPurchaseOnly,
+    validFrom: toPickerValue(v.validFrom), validTo: toPickerValue(v.validTo),
+  }
+}
+
+/** The picker gives a local "YYYY-MM-DDTHH:mm"; commerce compares voucher times in UTC, so send the UTC wall time. */
+const toUtcDateTime = (value: string) => new Date(value).toISOString().slice(0, 19)
+
+function toInput(f: FormState, targetRules: Voucher["targetRules"]): VoucherInput {
+  return {
+    discountType: f.discountType,
+    discountValue: Number(f.discountValue),
+    maxDiscountAmount: f.discountType === "PERCENT" ? Number(f.maxDiscountAmount) : null,
+    minimumEligibleAmount: Number(f.minimumEligibleAmount) || 0,
+    minimumEligibleItems: Number(f.minimumEligibleItems) || 0,
+    totalUsageLimit: Number(f.totalUsageLimit),
+    perUserLimit: Number(f.perUserLimit),
+    firstPurchaseOnly: f.firstPurchaseOnly,
+    validFrom: toUtcDateTime(f.validFrom),
+    validTo: toUtcDateTime(f.validTo),
+    targetRules,
+  }
+}
+
+const BASE_COLUMNS: Column<Voucher>[] = [
+  { key: "code", title: "Mã Code", render: (v) => <span className="font-mono font-medium">{v.code}</span> },
+  {
+    key: "discountValue", title: "Mức giảm",
+    render: (v) => <span className="flex items-center gap-1.5">{formatDiscount(v)}{v.firstPurchaseOnly && <Badge variant="secondary">Lần mua đầu</Badge>}</span>,
+  },
+  { key: "minimumEligibleAmount", title: "Đơn tối thiểu", render: (v) => formatPrice(v.minimumEligibleAmount) },
+  { key: "maxDiscountAmount", title: "Giảm tối đa", hideable: true, render: (v) => formatPrice(v.maxDiscountAmount) },
+  { key: "usedCount", title: "Đã dùng", render: (v) => <span className="tabular-nums">{v.usedCount}/{v.totalUsageLimit}</span> },
+  { key: "perUserLimit", title: "Mỗi người", hideable: true, render: (v) => <span className="tabular-nums">{v.perUserLimit}</span> },
+  { key: "validFrom", title: "Hiệu lực", render: (v) => <span className="whitespace-nowrap">{formatDate(v.validFrom)} – {formatDate(v.validTo)}</span> },
+  { key: "active", title: "Đang bật", render: () => null },
   { key: "actions", title: "Hành động", className: "text-right", render: () => null },
 ]
+
+function VoucherForm({ form, setForm, isEdit }: { form: FormState; setForm: React.Dispatch<React.SetStateAction<FormState>>; isEdit: boolean }) {
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((prev) => ({ ...prev, [key]: value }))
+  const percent = form.discountType === "PERCENT"
+  return (
+    <div className="grid gap-4 py-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Mã code</label>
+          <Input placeholder="VD: SUMMER20" value={form.code} onChange={(e) => set("code", e.target.value.toUpperCase())} disabled={isEdit} required />
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Loại giảm</label>
+          {/* items lets the trigger show the label instead of the raw value */}
+          <Select items={DISCOUNT_TYPES} value={form.discountType} onValueChange={(val) => set("discountType", (val as DiscountType) || "PERCENT")}>
+            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {Object.entries(DISCOUNT_TYPES).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium">{percent ? "Mức giảm (%)" : "Số tiền giảm (VND)"}</label>
+          <Input type="number" min={1} max={percent ? 100 : undefined} value={form.discountValue} onChange={(e) => set("discountValue", e.target.value)} required />
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Giảm tối đa (VND)</label>
+          <Input type="number" min={1} value={percent ? form.maxDiscountAmount : ""} disabled={!percent} placeholder={percent ? "VD: 200000" : "Không áp dụng"}
+            onChange={(e) => set("maxDiscountAmount", e.target.value)} required={percent} />
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Đơn tối thiểu (VND)</label>
+          <Input type="number" min={0} value={form.minimumEligibleAmount} onChange={(e) => set("minimumEligibleAmount", e.target.value)} required />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Tổng lượt dùng</label>
+          <Input type="number" min={1} value={form.totalUsageLimit} onChange={(e) => set("totalUsageLimit", e.target.value)} required />
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Lượt mỗi người</label>
+          <Input type="number" min={1} value={form.perUserLimit} onChange={(e) => set("perUserLimit", e.target.value)} required />
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Số khoá tối thiểu</label>
+          <Input type="number" min={0} value={form.minimumEligibleItems} onChange={(e) => set("minimumEligibleItems", e.target.value)} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Hiệu lực từ</label>
+          <DateTimePicker value={form.validFrom} onChange={(val) => set("validFrom", val)} />
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Hết hạn</label>
+          <DateTimePicker value={form.validTo} onChange={(val) => set("validTo", val)} />
+        </div>
+      </div>
+
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <input type="checkbox" className="size-4 accent-primary" checked={form.firstPurchaseOnly} onChange={(e) => set("firstPurchaseOnly", e.target.checked)} />
+        Chỉ áp dụng cho lần mua đầu tiên
+      </label>
+    </div>
+  )
+}
 
 export function CouponsPage() {
   const queryClient = useQueryClient()
   const [searchTerm, setSearchTerm] = React.useState("")
-  const [debouncedSearch, setDebouncedSearch] = React.useState("")
-  const [isAddOpen, setIsAddOpen] = React.useState(false)
-  const [isEditOpen, setIsEditOpen] = React.useState(false)
-  const [editingVoucher, setEditingVoucher] = React.useState<VoucherResponse | null>(null)
-
-  // Form state for add
-  const [code, setCode] = React.useState("")
-  const [discountAmount, setDiscountAmount] = React.useState("")
-  const [minPurchaseAmount, setMinPurchaseAmount] = React.useState("")
-  const [maxDiscountAmount, setMaxDiscountAmount] = React.useState("")
-  const [description, setDescription] = React.useState("")
-  const [validFrom, setValidFrom] = React.useState("")
-  const [validTo, setValidTo] = React.useState("")
-  const [quantity, setQuantity] = React.useState("")
+  const [dialog, setDialog] = React.useState<{ mode: "add" } | { mode: "edit"; voucher: Voucher } | null>(null)
+  const [form, setForm] = React.useState<FormState>(EMPTY_FORM)
+  const [formError, setFormError] = React.useState<string | null>(null)
 
   const {
     page, pageSize, sortConfig, visibleColumns,
     handleSort, handleToggleColumn, handlePageChange, handlePageSizeChange
   } = useTableState(BASE_COLUMNS)
 
-  React.useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(searchTerm), 500)
-    return () => clearTimeout(t)
-  }, [searchTerm])
-
   const { data, isLoading } = useQuery({
-    queryKey: ["vouchers", page, pageSize, debouncedSearch],
-    queryFn: () => VoucherService.getVouchers({ page, size: pageSize, query: debouncedSearch || undefined }),
+    queryKey: ["vouchers", page, pageSize],
+    queryFn: () => VoucherApi.list({ page, limit: pageSize }),
   })
 
-  const addMutation = useMutation({
-    mutationFn: (req: any) => VoucherService.createVoucher({ body: req }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["vouchers"] })
-      setIsAddOpen(false)
-      setCode("")
-      setDiscountAmount("")
-      setMinPurchaseAmount("")
-      setMaxDiscountAmount("")
-      setDescription("")
-      setValidFrom("")
-      setValidTo("")
-      setQuantity("")
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["vouchers"] })
+  const close = () => { setDialog(null); setFormError(null) }
+
+  const saveMutation = useMutation({
+    mutationFn: async (f: FormState) => {
+      if (dialog?.mode === "edit") return VoucherApi.update(dialog.voucher.code, toInput(f, dialog.voucher.targetRules ?? []))
+      return VoucherApi.create({ code: f.code.trim(), ...toInput(f, []) })
     },
+    onSuccess: () => { invalidate(); close() },
   })
 
-  const updateMutation = useMutation({
-    mutationFn: ({ id, req }: { id: string; req: any }) =>
-      VoucherService.updateVoucher({ id, body: req }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["vouchers"] })
-      setIsEditOpen(false)
-      setEditingVoucher(null)
-    },
+  const toggleMutation = useMutation({
+    mutationFn: ({ code, active }: { code: string; active: boolean }) => VoucherApi.setActive(code, active),
+    onSuccess: invalidate,
   })
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => VoucherService.deleteVoucher({ id }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["vouchers"] }),
-  })
-
-  const paginatedData: PaginatedApiResponse<VoucherResponse> = data || {
+  // the backend has no search, so the box filters the page on screen
+  const query = searchTerm.trim().toUpperCase()
+  const rows = (data?.data ?? []).filter((v) => !query || v.code.includes(query))
+  const paginatedData: PaginatedApiResponse<Voucher> = {
     success: true,
     message: "",
-    data: [],
-    meta: { page: 1, limit: 10, totalElements: 0, totalPages: 0 }
+    data: rows,
+    meta: data?.meta ?? { page: 1, limit: pageSize, totalElements: 0, totalPages: 0 },
   }
 
-
-  const columns: Column<VoucherResponse>[] = [
-    ...BASE_COLUMNS.slice(0, -1),
+  const columns: Column<Voucher>[] = [
+    ...BASE_COLUMNS.slice(0, -2),
     {
-      key: "actions",
-      title: "Hành động",
-      className: "text-right",
+      key: "active", title: "Đang bật",
+      render: (v) => (
+        <Switch checked={v.active} aria-label={`Bật mã ${v.code}`}
+          disabled={toggleMutation.isPending && toggleMutation.variables?.code === v.code}
+          onCheckedChange={(active: boolean) => toggleMutation.mutate({ code: v.code, active })} />
+      ),
+    },
+    {
+      key: "actions", title: "Hành động", className: "text-right",
       render: (v) => (
         <div className="flex justify-end gap-1">
-          <Button variant="ghost" size="icon" onClick={() => { setEditingVoucher(v); setIsEditOpen(true) }}>
+          {/* commerce refuses to edit a voucher once it has been redeemed; it can only be switched off */}
+          <Button variant="ghost" size="icon" aria-label={`Sửa ${v.code}`} disabled={v.usedCount > 0}
+            title={v.usedCount > 0 ? "Mã đã được dùng nên chỉ có thể tắt, không sửa được" : undefined}
+            onClick={() => { setForm(toForm(v)); setDialog({ mode: "edit", voucher: v }) }}>
             <Edit2 className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" size="icon" className="text-destructive" onClick={() => v.id && deleteMutation.mutate(v.id)}>
-            <Trash2 className="h-4 w-4" />
           </Button>
         </div>
       ),
     },
   ]
 
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!form.validFrom || !form.validTo) return setFormError("Chọn thời gian hiệu lực và hết hạn.")
+    if (form.validTo <= form.validFrom) return setFormError("Ngày hết hạn phải sau ngày bắt đầu.")
+    if (Number(form.perUserLimit) > Number(form.totalUsageLimit)) return setFormError("Lượt mỗi người không được vượt tổng lượt dùng.")
+    setFormError(null)
+    saveMutation.mutate(form)
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold tracking-tight">Quản lý Mã giảm giá</h2>
-        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-          <DialogTrigger render={<Button><Plus className="mr-2 h-4 w-4" /> Thêm mã mới</Button>} />
-          <DialogContent className="sm:max-w-[600px]">
-            <form onSubmit={(e) => {
-              e.preventDefault();
-              addMutation.mutate({
-                code,
-                discountAmount: Number(discountAmount),
-                minPurchaseAmount: Number(minPurchaseAmount) || 0,
-                maxDiscountAmount: Number(maxDiscountAmount) || 0,
-                description: description || undefined,
-                quantity: Number(quantity) || 100,
-                validFrom: validFrom ? new Date(validFrom).toISOString() : undefined,
-                validTo: validTo ? new Date(validTo).toISOString() : undefined
-              })
-            }}>
-              <DialogHeader>
-                <DialogTitle>Thêm mã giảm giá</DialogTitle>
-                <DialogDescription>Tạo mã giảm giá mới cho hệ thống.</DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Mã code</label>
-                    <Input placeholder="VD: SUMMER20" value={code} onChange={e => setCode(e.target.value)} required />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Số lượng</label>
-                    <Input type="number" min={1} placeholder="VD: 100" value={quantity} onChange={e => setQuantity(e.target.value)} required />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Mô tả</label>
-                  <Input placeholder="Mô tả chương trình khuyến mãi" value={description} onChange={e => setDescription(e.target.value)} />
-                </div>
-
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Mức giảm (%)</label>
-                    <Input type="number" min={1} max={100} placeholder="VD: 10" value={discountAmount} onChange={e => setDiscountAmount(e.target.value)} required />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Đơn tối thiểu (VND)</label>
-                    <Input type="number" placeholder="VD: 100000" value={minPurchaseAmount} onChange={e => setMinPurchaseAmount(e.target.value)} required />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Giảm tối đa (VND)</label>
-                    <Input type="number" placeholder="VD: 50000" value={maxDiscountAmount} onChange={e => setMaxDiscountAmount(e.target.value)} required />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Hiệu lực từ</label>
-                    <DateTimePicker value={validFrom} onChange={setValidFrom} />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Hết hạn</label>
-                    <DateTimePicker value={validTo} onChange={setValidTo} />
-                  </div>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button type="submit" disabled={addMutation.isPending}>
-                  {addMutation.isPending ? "Đang lưu..." : "Lưu lại"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <Button onClick={() => { setForm(EMPTY_FORM); setDialog({ mode: "add" }) }}><Plus className="mr-2 h-4 w-4" /> Thêm mã mới</Button>
       </div>
 
       <DataTableWrapper
@@ -211,125 +267,25 @@ export function CouponsPage() {
         onToggleColumn={handleToggleColumn}
         emptyMessage="Không có mã giảm giá nào."
         toolbarContent={
-          <Input
-            type="search"
-            placeholder="Tìm kiếm mã giảm giá..."
-            className="max-w-sm"
-            value={searchTerm}
-            onChange={e => { setSearchTerm(e.target.value); handlePageChange(1) }}
-          />
+          <Input type="search" placeholder="Lọc theo mã trên trang này..." className="max-w-sm" value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)} />
         }
       />
 
-      {/* Edit Dialog */}
-      <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="sm:max-w-[600px]">
-          <form onSubmit={(e) => {
-            e.preventDefault();
-            if (editingVoucher?.id) {
-              updateMutation.mutate({
-                id: editingVoucher.id,
-                req: {
-                  code: editingVoucher.code,
-                  discountAmount: Number(editingVoucher.discountAmount),
-                  minPurchaseAmount: Number(editingVoucher.minPurchaseAmount) || 0,
-                  maxDiscountAmount: Number(editingVoucher.maxDiscountAmount) || 0,
-                  description: editingVoucher.description || undefined,
-                  quantity: Number(editingVoucher.quantity),
-                  validFrom: editingVoucher.validFrom ? new Date(editingVoucher.validFrom).toISOString() : undefined,
-                  validTo: editingVoucher.validTo ? new Date(editingVoucher.validTo).toISOString() : undefined
-                }
-              })
-            }
-          }}>
+      <Dialog open={dialog !== null} onOpenChange={(open) => { if (!open) close() }}>
+        <DialogContent className="sm:max-w-[640px]">
+          <form onSubmit={submit}>
             <DialogHeader>
-              <DialogTitle>Sửa mã giảm giá</DialogTitle>
+              <DialogTitle>{dialog?.mode === "edit" ? "Sửa mã giảm giá" : "Thêm mã giảm giá"}</DialogTitle>
+              <DialogDescription>
+                {dialog?.mode === "edit" ? "Mã code không đổi được. Tắt mã để ngừng áp dụng thay vì xoá." : "Tạo mã giảm giá mới cho hệ thống."}
+              </DialogDescription>
             </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Mã code</label>
-                  <Input
-                    value={editingVoucher?.code || ""}
-                    onChange={e => setEditingVoucher(prev => prev ? { ...prev, code: e.target.value } : null)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Số lượng</label>
-                  <Input
-                    type="number"
-                    min={1}
-                    value={editingVoucher?.quantity || ""}
-                    onChange={e => setEditingVoucher(prev => prev ? { ...prev, quantity: Number(e.target.value) } : null)}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Mô tả</label>
-                <Input
-                  placeholder="Mô tả chương trình khuyến mãi"
-                  value={editingVoucher?.description || ""}
-                  onChange={e => setEditingVoucher(prev => prev ? { ...prev, description: e.target.value } : null)}
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Mức giảm (%)</label>
-                  <Input
-                    type="number"
-                    min={1}
-                    max={100}
-                    value={editingVoucher?.discountAmount || ""}
-                    onChange={e => setEditingVoucher(prev => prev ? { ...prev, discountAmount: Number(e.target.value) } : null)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Đơn tối thiểu (VND)</label>
-                  <Input
-                    type="number"
-                    placeholder="VD: 100000"
-                    value={editingVoucher?.minPurchaseAmount ?? ""}
-                    onChange={e => setEditingVoucher(prev => prev ? { ...prev, minPurchaseAmount: Number(e.target.value) } : null)}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Giảm tối đa (VND)</label>
-                  <Input
-                    type="number"
-                    placeholder="VD: 50000"
-                    value={editingVoucher?.maxDiscountAmount ?? ""}
-                    onChange={e => setEditingVoucher(prev => prev ? { ...prev, maxDiscountAmount: Number(e.target.value) } : null)}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Hiệu lực từ</label>
-                  <DateTimePicker
-                    value={editingVoucher?.validFrom || ""}
-                    onChange={val => setEditingVoucher(prev => prev ? { ...prev, validFrom: val } : null)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Hết hạn</label>
-                  <DateTimePicker
-                    value={editingVoucher?.validTo || ""}
-                    onChange={val => setEditingVoucher(prev => prev ? { ...prev, validTo: val } : null)}
-                  />
-                </div>
-              </div>
-            </div>
+            <VoucherForm form={form} setForm={setForm} isEdit={dialog?.mode === "edit"} />
+            {formError && <p className="pb-3 text-sm text-destructive">{formError}</p>}
             <DialogFooter>
-              <Button type="submit" disabled={updateMutation.isPending}>
-                {updateMutation.isPending ? "Đang cập nhật..." : "Cập nhật"}
+              <Button type="submit" disabled={saveMutation.isPending}>
+                {saveMutation.isPending ? "Đang lưu..." : dialog?.mode === "edit" ? "Cập nhật" : "Lưu lại"}
               </Button>
             </DialogFooter>
           </form>
@@ -338,4 +294,3 @@ export function CouponsPage() {
     </div>
   )
 }
-

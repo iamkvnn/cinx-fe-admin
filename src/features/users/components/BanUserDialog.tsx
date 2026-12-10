@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
-import { AuthService } from "@/services"
+import { IdentityService } from "@/services"
 import type { BanUserRequest } from "@/types"
 
 interface BanUserDialogProps {
@@ -20,14 +20,25 @@ interface BanUserDialogProps {
   onSuccess?: () => void
 }
 
+/** `maxDays` mirrors the backend's `BanReasonType`; null means the ban may also be indefinite. */
 const REASON_OPTIONS = [
-  { value: "SPAM", label: "Spam / Tin nhắn rác" },
-  { value: "NEGATIVE_WORDS", label: "Sử dụng từ ngữ tiêu cực" },
-  { value: "INSULT", label: "Xúc phạm / Phỉ báng người khác" },
-  { value: "POLICY_ABUSE", label: "Lạm dụng chính sách" },
+  { value: "SPAM", label: "Spam / Tin nhắn rác", maxDays: 7 },
+  { value: "NEGATIVE_WORDS", label: "Sử dụng từ ngữ tiêu cực", maxDays: 7 },
+  { value: "INSULT", label: "Xúc phạm / Phỉ báng người khác", maxDays: 365 },
+  { value: "POLICY_ABUSE", label: "Lạm dụng chính sách", maxDays: null },
 ] as const
 
 type BanReasonType = typeof REASON_OPTIONS[number]["value"]
+
+function maxDaysOf(reason: BanReasonType): number | null {
+  return REASON_OPTIONS.find((opt) => opt.value === reason)?.maxDays ?? null
+}
+
+/** A reason with a maximum starts at that maximum; the others start indefinite. */
+function defaultDuration(reason: BanReasonType) {
+  const max = maxDaysOf(reason)
+  return max === null ? "" : String(max)
+}
 
 export function BanUserDialog({
   isOpen,
@@ -40,17 +51,15 @@ export function BanUserDialog({
   const queryClient = useQueryClient()
   const [reasonType, setReasonType] = React.useState<BanReasonType>("SPAM")
   const [details, setDetails] = React.useState("")
-  const [durationDays, setDurationDays] = React.useState<string>("")
+  const [durationDays, setDurationDays] = React.useState<string>(defaultDuration("SPAM"))
+  const maxDays = maxDaysOf(reasonType)
 
   const banMutation = useMutation({
     mutationFn: (body: BanUserRequest) =>
-      AuthService.banUser({ userId, body }),
+      IdentityService.suspend({ userId, body }),
     onSuccess: () => {
       toast.success(`Đã khóa tài khoản người dùng ${userName}`)
-      queryClient.invalidateQueries({ queryKey: ["users"] })
-      queryClient.invalidateQueries({ queryKey: ["user-detail", userId] })
-      queryClient.invalidateQueries({ queryKey: ["instructors"] })
-      queryClient.invalidateQueries({ queryKey: ["instructor-detail", userId] })
+      queryClient.invalidateQueries({ queryKey: ["identity-account", userId] })
       onOpenChange(false)
       onSuccess?.()
     },
@@ -63,7 +72,7 @@ export function BanUserDialog({
     if (isOpen) {
       setReasonType("SPAM")
       setDetails("")
-      setDurationDays("")
+      setDurationDays(defaultDuration("SPAM"))
     }
   }, [isOpen])
 
@@ -73,9 +82,13 @@ export function BanUserDialog({
       return
     }
 
-    const duration = durationDays.trim() ? parseInt(durationDays.trim(), 10) : undefined
-    if (duration !== undefined && (isNaN(duration) || duration <= 0)) {
-      toast.error("Thời hạn khóa phải là một số nguyên dương hợp lệ")
+    const duration = durationDays.trim() ? Number(durationDays.trim()) : undefined
+    if (duration === undefined && maxDays !== null) {
+      toast.error(`Lý do này cần thời hạn từ 1 đến ${maxDays} ngày`)
+      return
+    }
+    if (duration !== undefined && (!Number.isInteger(duration) || duration < 1 || (maxDays !== null && duration > maxDays))) {
+      toast.error(maxDays === null ? "Thời hạn khóa phải là số ngày nguyên, từ 1 trở lên" : `Thời hạn khóa phải từ 1 đến ${maxDays} ngày`)
       return
     }
 
@@ -103,8 +116,12 @@ export function BanUserDialog({
           <div className="grid gap-2">
             <Label htmlFor="ban-reason-type">Lý do khóa chính</Label>
             <Select
+              items={REASON_OPTIONS}
               value={reasonType}
-              onValueChange={(val) => setReasonType(val as BanReasonType)}
+              onValueChange={(val) => {
+                setReasonType(val as BanReasonType)
+                setDurationDays(defaultDuration(val as BanReasonType))
+              }}
             >
               <SelectTrigger id="ban-reason-type">
                 <SelectValue placeholder="Chọn lý do khóa tài khoản" />
@@ -120,15 +137,22 @@ export function BanUserDialog({
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="ban-duration">Thời hạn khóa (số ngày, để trống nếu khóa vĩnh viễn)</Label>
+            <Label htmlFor="ban-duration">Thời hạn khóa (số ngày)</Label>
             <Input
               id="ban-duration"
               type="number"
               min="1"
-              placeholder="VD: 7, 30..."
+              max={maxDays ?? undefined}
+              placeholder={maxDays === null ? "Để trống: khóa vĩnh viễn" : `1–${maxDays}`}
               value={durationDays}
               onChange={(e) => setDurationDays(e.target.value)}
+              aria-describedby="ban-duration-hint"
             />
+            <p id="ban-duration-hint" className="text-xs text-muted-foreground">
+              {maxDays === null
+                ? "Lý do này cho phép khóa vĩnh viễn: để trống ô thời hạn."
+                : `Lý do này khóa tối đa ${maxDays} ngày, mặc định là ${maxDays} ngày.`}
+            </p>
           </div>
 
           <div className="grid gap-2">

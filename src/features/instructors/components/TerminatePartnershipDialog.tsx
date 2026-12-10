@@ -41,7 +41,7 @@ export function TerminatePartnershipDialog({
 
   const terminateMutation = useMutation({
     mutationFn: (body: TerminatePartnershipRequest) =>
-      UserService.terminatePartnership({ id: instructorId, body }),
+      UserService.terminatePartnership({ userId: instructorId, body }),
     onSuccess: () => {
       toast.success(`Đã chấm dứt hợp tác với giảng viên ${instructorName}`)
       queryClient.invalidateQueries({ queryKey: ["instructors"] })
@@ -91,6 +91,7 @@ export function TerminatePartnershipDialog({
           <div className="grid gap-2">
             <Label htmlFor="reason-type">Lý do chính</Label>
             <Select
+              items={REASON_OPTIONS}
               value={reasonType}
               onValueChange={(val) => setReasonType(val as TerminationReasonType)}
             >
