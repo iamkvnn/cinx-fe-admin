@@ -5,62 +5,23 @@
 
 // ── Domain types ───────────────────────────────────────────────
 
+export interface UpdateRolesRequest {
+  roles: ("LEARNER" | "INSTRUCTOR" | "INSTRUCTOR_OPERATIONS" | "CONTENT_REVIEWER" | "CATALOG_MANAGER" | "COMMUNITY_MODERATOR" | "POLICY_MANAGER" | "PROMOTION_MANAGER" | "SUPPORT_AGENT" | "IDENTITY_ADMIN" | "FINANCE_OPERATOR" | "REPORT_ANALYST" | "NOTIFICATION_OPERATOR" | "AI_OPERATOR" | "PLATFORM_ADMIN" | "BREAK_GLASS_ADMIN")[];
+  reason: string;
+}
+
+export interface IdentityAccountResponse {
+  userId?: string;
+  email?: string;
+  status?: "ACTIVE" | "BANNED";
+  roles?: string[];
+  banExpiresAt?: string;
+  changedAt?: string;
+}
+
 export interface BanUserRequest {
   reasonType: "SPAM" | "NEGATIVE_WORDS" | "INSULT" | "POLICY_ABUSE";
   details: string;
   durationDays?: number;
 }
 
-export interface VerifyEmailRequest {
-  email: string;
-  otp: string;
-}
-
-export interface SendOtpRequest {
-  email: string;
-}
-
-export interface ResetPasswordRequest {
-  email: string;
-  otp: string;
-  newPassword: string;
-}
-
-export interface RegisterRequest {
-  name: string;
-  email: string;
-  password: string;
-  role?: "USER" | "INSTRUCTOR" | "ADMIN";
-  gender?: "MALE" | "FEMALE";
-  phoneNumber?: string;
-  bio?: string;
-  cvFileKey?: string;
-}
-
-export interface RefreshTokenRequest {
-  token: string;
-}
-
-export interface TokenResponseDto {
-  accessToken?: string;
-  refreshToken?: string;
-}
-
-export interface AuthRequestDto {
-  email: string;
-  password: string;
-  role: "USER" | "INSTRUCTOR" | "ADMIN";
-}
-
-export interface OAuthRequest {
-  code: string;
-  codeVerifier: string;
-  role: "USER" | "INSTRUCTOR" | "ADMIN";
-  redirectUri: string;
-}
-
-export interface ChangePasswordRequest {
-  email: string;
-  oldPassword: string;
-  newPassword: string;
-}

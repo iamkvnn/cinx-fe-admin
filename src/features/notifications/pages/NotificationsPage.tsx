@@ -12,10 +12,11 @@ import { useTableState } from "@/hooks/useTableState"
 import { NotificationService } from "@/services"
 import type { UserNotificationResponse, PaginatedApiResponse } from "@/types"
 import { getNotificationFrontendUrl, getNotificationTypeLabel } from "@/utils/notificationHelper"
+import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 
 const COLUMNS: Column<UserNotificationResponse>[] = [
   {
-    key: "title", title: "Tiêu đề", sortable: true, render: (n) => (
+    key: "title", title: "Tiêu đề", render: (n) => (
       <div className="flex items-center gap-2">
         {n.isRead ? <MailOpen className="h-4 w-4 text-muted-foreground shrink-0" /> : <Mail className="h-4 w-4 text-primary shrink-0" />}
         <span className={n.isRead ? "text-muted-foreground" : "font-medium"}>{n.title}</span>
@@ -41,13 +42,8 @@ export function NotificationsPage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [searchTerm, setSearchTerm] = React.useState("")
-  const [debouncedSearch, setDebouncedSearch] = React.useState("")
+  const debouncedSearch = useDebouncedValue(searchTerm)
   const [selectedNotification, setSelectedNotification] = React.useState<UserNotificationResponse | null>(null)
-
-  React.useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(searchTerm), 500)
-    return () => clearTimeout(t)
-  }, [searchTerm])
 
   const {
     page, pageSize, sortConfig, visibleColumns,
@@ -90,7 +86,7 @@ export function NotificationsPage() {
   }
 
   const markAllRead = () => {
-    notifications.filter((n: UserNotificationResponse) => !n.isRead).forEach((n: UserNotificationResponse) => n.id && toggleReadMutation.mutate(n.id))
+    notifications.filter((n: UserNotificationResponse) => !n.isRead).forEach((n: UserNotificationResponse) => { if (n.id) toggleReadMutation.mutate(n.id) })
   }
 
 
@@ -105,10 +101,10 @@ export function NotificationsPage() {
           <Button variant="ghost" size="icon" title="Xem chi tiết" onClick={(e) => { e.stopPropagation(); handleNotificationClick(n) }}>
             <Eye className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" title={n.isRead ? "Đánh dấu chưa đọc" : "Đánh dấu đã đọc"} onClick={(e) => { e.stopPropagation(); n.id && toggleReadMutation.mutate(n.id) }}>
+          <Button variant="ghost" size="icon" title={n.isRead ? "Đánh dấu chưa đọc" : "Đánh dấu đã đọc"} onClick={(e) => { e.stopPropagation(); if (n.id) toggleReadMutation.mutate(n.id) }}>
             {n.isRead ? <Mail className="h-4 w-4" /> : <MailOpen className="h-4 w-4" />}
           </Button>
-          <Button variant="ghost" size="icon" className="text-destructive" onClick={(e) => { e.stopPropagation(); n.id && deleteMutation.mutate(n.id) }}>
+          <Button variant="ghost" size="icon" className="text-destructive" onClick={(e) => { e.stopPropagation(); if (n.id) deleteMutation.mutate(n.id) }}>
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
@@ -215,7 +211,7 @@ export function NotificationsPage() {
                   if (url.startsWith("http")) {
                     window.open(url, "_blank")
                   } else {
-                    navigate(url)
+                    void navigate(url)
                   }
                 }}
               >

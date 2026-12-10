@@ -11,63 +11,358 @@ import type {
   PaginatedApiResponse,
 } from '@/types';
 import type {
+  ActivityResponse,
+  AddFeaturedItemRequest,
+  AdminCourseStatisticsOverviewResponse,
+  AdminReportResponse,
+  AnswerDto,
+  ApproveCertificatesRequest,
+  ArticleLessonResponse,
+  AssignmentGradingResponse,
+  AssignmentLessonResponse,
   AssignmentSubmissionResponse,
+  AttachmentText,
+  BatchAnswerRequest,
+  BatchResult,
+  CategorySummaryResponse,
+  CertificateConditionsRequest,
+  CertificateConditionsResponse,
   CertificateRequestResponse,
   ChooseQuizAnswerRequest,
+  CourseAccessPolicyResponse,
+  CourseCurriculumResponse,
   CourseEngagementOverviewResponse,
+  CourseImageResponse,
+  CourseInstructorMembershipResponse,
+  CourseLearnersResponse,
+  CourseLocksResponse,
   CourseProgressResponse,
+  CourseQnAStatisticsResponse,
+  CourseReadiness,
+  CourseResponse,
   CoursesProgressSummaryResponse,
+  CreateAnswerRequest,
+  CreateArticleLessonRequest,
+  CreateAssignmentLessonRequest,
   CreateAssignmentSubmissionRequest,
-  CreateVideoNoteRequest,
+  CreateCategoryRequest,
+  CreateCourseImageRequest,
+  CreateCourseRequest,
+  CreateLabRequest,
+  CreateLessonRequest,
+  CreateQnAReportRequest,
+  CreateQuestionRequest,
+  CreateQuizLessonRequest,
+  CreateQuizQuestionRequest,
+  CreateReportReviewRequest,
+  CreateRequest,
+  CreateReviewReactionRequest,
+  CreateReviewReplyRequest,
+  CreateReviewRequest,
+  CreateSectionRequest,
+  CreateSubtitleTrackRequest,
+  CreateVideoLessonRequest,
+  CreateVideoQuestionRequest,
+  Criterion,
   DailyGoalResponse,
+  DailyQuizResponse,
+  DayOffRequest,
+  DayOffResponse,
+  DraftChanges,
+  EnrollmentResponse,
+  EquipOwlSkinsRequest,
+  FeaturedCourseResponse,
+  FeaturedPathDetailResponse,
+  FeaturedPathResponse,
+  FeaturedReviewResponse,
+  GenerateDefaultSubtitleJobRequest,
   GradeEssayRequest,
+  GradeSubmissionRequest,
   InVideoAssessmentSubmissionResponse,
+  InboxResponse,
+  InstructorCourseRow,
+  InstructorCourseStatisticsOverviewResponse,
+  InstructorCourseSummaryResponse,
+  InstructorLookupResponse,
+  InstructorPublicResponse,
+  InvitationResponse,
+  InviteCourseInstructorRequest,
+  LabArchiveTicketResponse,
+  LabAttemptPayload,
+  LabAttemptRequest,
+  LabAttemptSummaryPayload,
+  LabAuthoringPayload,
+  LabCheckStartRequest,
+  LabEnvironmentCatalogResponse,
+  LabEnvironmentValidationResponse,
+  LabLearnerPayload,
+  LabReleaseResponse,
+  LabReviewResponse,
+  LabRuntimeResponse,
+  LabSessionResponse,
+  LabSessionTicketResponse,
+  LabStackResponse,
+  LabTutorContextResponse,
+  LabValidationPayload,
+  LabWorkspaceRequest,
+  LastActivityResponse,
+  LearnerSummaryResponse,
   LearningActivityByTimeResponse,
   LearningActivityRequest,
+  LearningActivitySummaryResponse,
   LearningItemProgressResponse,
+  LearningPathItemsUpdateRequest,
   LearningPathRequest,
   LearningPathResponse,
+  LessonNoteRequest,
+  LessonNoteResponse,
+  LessonPositionResponse,
+  LessonReachResponse,
+  LessonResponse,
+  LineComment,
+  LineCommentRequest,
+  MoveLessonRequest,
+  MoveSectionRequest,
+  MyCourseResponse,
+  OverviewResponse,
+  OwlSkinResponse,
+  OwlWardrobeResponse,
+  PastAnswer,
+  PresignedUrlResponse,
+  PublicStatsResponse,
+  PublishLabRequest,
+  Question,
+  QuestionDto,
+  QuizLessonResponse,
   QuizQuestionAnalyticsResponse,
+  QuizQuestionResponse,
   QuizSessionQuestionResponse,
   QuizSessionResponse,
+  QuizSummary,
+  RejectCertificateRequest,
+  RejectCourseRequest,
+  RejectCourseResponse,
+  RejectLabReviewRequest,
+  Rejection,
+  ReorderCourseImagesRequest,
+  ReorderRequest,
+  ReportStatisticsOverviewResponse,
+  Response,
+  ReviewAnswerRequest,
+  ReviewAnswerResponse,
+  ReviewNoteRequest,
+  ReviewNoteResponse,
+  ReviewResponse,
+  ReviewStatisticsResponse,
+  ReviewTodayResponse,
+  SaveCriteriaRequest,
+  SaveLabDraftRequest,
+  Saved,
+  SectionPositionResponse,
+  SectionResponse,
   SetDailyGoalRequest,
+  StreakSeenRequest,
+  StudyPlanPreviewResponse,
+  StudyPlanResponse,
+  StudyReminderRequest,
+  StudyReminderResponse,
+  Submission,
   SubmitQuizSessionRequest,
   SubmitVideoQuestionRequest,
+  SubtitleContentResponse,
+  SubtitleJobResponse,
+  SubtitleTrackResponse,
+  SubtitleWordConfidenceResponse,
+  Summary,
+  SyncQuizRequest,
+  TemplateResponse,
   TrackingVideoLessonRequest,
-  UpdateVideoNoteRequest,
+  TranslateSubtitleJobRequest,
+  UpdateAnswerRequest,
+  UpdateArticleLessonRequest,
+  UpdateAssignmentLessonRequest,
+  UpdateCategoryRequest,
+  UpdateCourseAccessPolicyRequest,
+  UpdateCourseImageRequest,
+  UpdateCourseInstructorRequest,
+  UpdateCoursePromoVideoRequest,
+  UpdateCourseRequest,
+  UpdateFeaturedItemRequest,
+  UpdateLessonRequest,
+  UpdateOwlSkinRequest,
+  UpdateQuestionRequest,
+  UpdateQuizLessonRequest,
+  UpdateQuizQuestionRequest,
+  UpdateReviewReplyRequest,
+  UpdateReviewRequest,
+  UpdateSectionRequest,
+  UpdateSubtitleContentRequest,
+  UpdateSubtitleTrackRequest,
+  UpdateVideoLessonRequest,
+  UpdateVideoQuestionRequest,
+  UpsertDailyQuizRequest,
+  UpsertFeaturedPathRequest,
+  UpsertStudyPlanRequest,
+  UserEnrollmentSummaryResponse,
   UserLearningSummaryResponse,
   UserStreakResponse,
+  VideoLessonResponse,
   VideoLessonTrackingHistoryResponse,
-  VideoNoteDto,
+  VideoQuestionResponse,
 } from '@/types';
 
 // ─────────────────────────────────────────────────────────────────
 
-// ── VideoNoteService ──────────────────────────────────────────────
-export const VideoNoteService = {
+// ── StudyReminderService ──────────────────────────────────────────────
+export const StudyReminderService = {
 
-  async updateNote({ noteId, body }: { noteId: string; body: UpdateVideoNoteRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<VideoNoteDto>> {
-    const { data } = await api.put(`/api/v1/learning/video-notes/${noteId}`, body, config);
+  async get(config?: AxiosRequestConfig): Promise<ApiResponse<StudyReminderResponse>> {
+    const { data } = await api.get('/api/v1/learning/study-reminder', config);
     return data;
   },
 
-  async deleteNote({ noteId }: { noteId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.delete(`/api/v1/learning/video-notes/${noteId}`, config);
+  async update({ body }: { body: StudyReminderRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<StudyReminderResponse>> {
+    const { data } = await api.put('/api/v1/learning/study-reminder', body, config);
+    return data;
+  },
+};
+
+// ── StudyPlanService ──────────────────────────────────────────────
+export const StudyPlanService = {
+
+  /** My study plan and one week of it (404 when none) */
+  async get_1({ weekStart }: { weekStart?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<StudyPlanResponse>> {
+    const { data } = await api.get('/api/v1/learning/study-plan', { params: { weekStart }, ...config });
     return data;
   },
 
-  async getNotesByLesson({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<VideoNoteDto[]>> {
-    const { data } = await api.get(`/api/v1/learning/courses/${courseId}/lessons/${lessonId}/video-notes`, config);
+  /** Create or replace my study plan */
+  async upsert({ body }: { body: UpsertStudyPlanRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<StudyPlanResponse>> {
+    const { data } = await api.put('/api/v1/learning/study-plan', body, config);
     return data;
   },
 
-  async createNote({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: CreateVideoNoteRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<VideoNoteDto>> {
-    const { data } = await api.post(`/api/v1/learning/courses/${courseId}/lessons/${lessonId}/video-notes`, body, config);
+  /** Estimate a finish date for these settings without saving */
+  async preview({ body }: { body: UpsertStudyPlanRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<StudyPlanPreviewResponse>> {
+    const { data } = await api.post('/api/v1/learning/study-plan/preview', body, config);
     return data;
   },
 
-  async getNotesByCourse({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<VideoNoteDto[]>> {
-    const { data } = await api.get(`/api/v1/learning/courses/${courseId}/video-notes`, config);
+  /** Mark a day busy; its sessions move to the next free days */
+  async addDayOff({ body }: { body: DayOffRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<DayOffResponse>> {
+    const { data } = await api.post('/api/v1/learning/study-plan/days-off', body, config);
+    return data;
+  },
+
+  /** Undo a busy day */
+  async removeDayOff({ date }: { date: string }, config?: AxiosRequestConfig): Promise<ApiResponse<StudyPlanResponse>> {
+    const { data } = await api.delete(`/api/v1/learning/study-plan/days-off/${date}`, config);
+    return data;
+  },
+};
+
+// ── StreakService ──────────────────────────────────────────────
+export const StreakService = {
+
+  /** Record that a streak milestone or a lost streak was shown */
+  async markSeen({ body }: { body: StreakSeenRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<UserStreakResponse>> {
+    const { data } = await api.put('/api/v1/learning/streaks/me/seen', body, config);
+    return data;
+  },
+
+  /** Get current user's streak */
+  async getMyStreak(config?: AxiosRequestConfig): Promise<ApiResponse<UserStreakResponse>> {
+    const { data } = await api.get('/api/v1/learning/streaks/me', config);
+    return data;
+  },
+};
+
+// ── LearningPathService ──────────────────────────────────────────────
+export const LearningPathService = {
+
+  /** Replace the lessons of the current user's active or pending learning path */
+  async replaceItems({ id, body }: { id: string; body: LearningPathItemsUpdateRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LearningPathResponse>> {
+    const { data } = await api.put(`/api/v1/learning/paths/${id}/items`, body, config);
+    return data;
+  },
+
+  /** Get current user's learning paths */
+  async getLearningPaths(config?: AxiosRequestConfig): Promise<ApiResponse<LearningPathResponse[]>> {
+    const { data } = await api.get('/api/v1/learning/paths', config);
+    return data;
+  },
+
+  /** Create current user's learning path */
+  async createLearningPath({ body }: { body: LearningPathRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LearningPathResponse>> {
+    const { data } = await api.post('/api/v1/learning/paths', body, config);
+    return data;
+  },
+
+  /** Get current user's learning path */
+  async getLearningPath({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LearningPathResponse>> {
+    const { data } = await api.get(`/api/v1/learning/paths/${id}`, config);
+    return data;
+  },
+
+  /** Get current user's active learning path */
+  async getActiveLearningPath(config?: AxiosRequestConfig): Promise<ApiResponse<LearningPathResponse>> {
+    const { data } = await api.get('/api/v1/learning/paths/active', config);
+    return data;
+  },
+
+  /** Drop current user's active learning path */
+  async dropActiveLearningPath(config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete('/api/v1/learning/paths/active', config);
+    return data;
+  },
+};
+
+// ── OwlWardrobeService ──────────────────────────────────────────────
+export const OwlWardrobeService = {
+
+  /** Get my owl wardrobe */
+  async getMine(config?: AxiosRequestConfig): Promise<ApiResponse<OwlWardrobeResponse>> {
+    const { data } = await api.get('/api/v1/learning/owl/wardrobe', config);
+    return data;
+  },
+
+  /** Dress my owl (400 when an item is unknown, inactive, of another slot or still locked) */
+  async equip({ body }: { body: EquipOwlSkinsRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<OwlWardrobeResponse>> {
+    const { data } = await api.put('/api/v1/learning/owl/wardrobe', body, config);
+    return data;
+  },
+};
+
+// ── LessonNoteService ──────────────────────────────────────────────
+export const LessonNoteService = {
+
+  /** Edit my note */
+  async update_1({ noteId, body }: { noteId: string; body: LessonNoteRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LessonNoteResponse>> {
+    const { data } = await api.put(`/api/v1/learning/notes/${noteId}`, body, config);
+    return data;
+  },
+
+  /** Delete my note */
+  async delete({ noteId }: { noteId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/learning/notes/${noteId}`, config);
+    return data;
+  },
+
+  /** My notes on a lesson */
+  async listByLesson({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LessonNoteResponse[]>> {
+    const { data } = await api.get(`/api/v1/learning/courses/${courseId}/lessons/${lessonId}/notes`, config);
+    return data;
+  },
+
+  /** Add a note to a lesson */
+  async create_1({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: LessonNoteRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LessonNoteResponse>> {
+    const { data } = await api.post(`/api/v1/learning/courses/${courseId}/lessons/${lessonId}/notes`, body, config);
+    return data;
+  },
+
+  /** My notes across a course */
+  async listByCourse({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LessonNoteResponse[]>> {
+    const { data } = await api.get(`/api/v1/learning/courses/${courseId}/notes`, config);
     return data;
   },
 };
@@ -77,31 +372,833 @@ export const DailyGoalService = {
 
   /** Get current user's daily goals for a specific date */
   async getDailyGoals({ date }: { date?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<DailyGoalResponse[]>> {
-    const { data } = await api.get('/api/v1/daily-goals', { params: { date }, ...config });
+    const { data } = await api.get('/api/v1/learning/daily-goals', { params: { date }, ...config });
     return data;
   },
 
   /** Edit current user's daily goal target */
   async editDailyGoal({ body }: { body: SetDailyGoalRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<DailyGoalResponse>> {
-    const { data } = await api.put('/api/v1/daily-goals', body, config);
+    const { data } = await api.put('/api/v1/learning/daily-goals', body, config);
     return data;
   },
 
   /** Set current user's daily goal target */
   async setDailyGoal({ body }: { body: SetDailyGoalRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<DailyGoalResponse>> {
-    const { data } = await api.post('/api/v1/daily-goals', body, config);
+    const { data } = await api.post('/api/v1/learning/daily-goals', body, config);
     return data;
   },
 
   /** Delete current user's daily goal for a specific date */
   async deleteDailyGoal({ date, goalType, targetItemId }: { date?: string; goalType: string; targetItemId?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.delete('/api/v1/daily-goals', { params: { date, goalType, targetItemId }, ...config });
+    const { data } = await api.delete('/api/v1/learning/daily-goals', { params: { date, goalType, targetItemId }, ...config });
     return data;
   },
 
   /** Get current user's daily goals for a specific month */
   async getDailyGoalsInMonth({ year, month }: { year: number; month: number }, config?: AxiosRequestConfig): Promise<ApiResponse<DailyGoalResponse[]>> {
-    const { data } = await api.get('/api/v1/daily-goals/month', { params: { year, month }, ...config });
+    const { data } = await api.get('/api/v1/learning/daily-goals/month', { params: { year, month }, ...config });
+    return data;
+  },
+};
+
+// ── AdminFeaturedContentService ──────────────────────────────────────────────
+export const AdminFeaturedContentService = {
+
+  /** Reorder featured reviews */
+  async reorderReviews({ body }: { body: ReorderRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedReviewResponse[]>> {
+    const { data } = await api.put('/api/v1/learning/admin/featured/reviews/order', body, config);
+    return data;
+  },
+
+  /** Update a featured path */
+  async updatePath({ id, body }: { id: string; body: UpsertFeaturedPathRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedPathResponse>> {
+    const { data } = await api.put(`/api/v1/learning/admin/featured/paths/${id}`, body, config);
+    return data;
+  },
+
+  /** Delete a featured path */
+  async deletePath({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/learning/admin/featured/paths/${id}`, config);
+    return data;
+  },
+
+  /** Reorder featured paths */
+  async reorderPaths({ body }: { body: ReorderRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedPathResponse[]>> {
+    const { data } = await api.put('/api/v1/learning/admin/featured/paths/order', body, config);
+    return data;
+  },
+
+  /** Reorder featured courses */
+  async reorderCourses({ body }: { body: ReorderRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedCourseResponse[]>> {
+    const { data } = await api.put('/api/v1/learning/admin/featured/courses/order', body, config);
+    return data;
+  },
+
+  /** List featured reviews */
+  async getReviews(config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedReviewResponse[]>> {
+    const { data } = await api.get('/api/v1/learning/admin/featured/reviews', config);
+    return data;
+  },
+
+  /** Feature a review */
+  async addReview({ body }: { body: AddFeaturedItemRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedReviewResponse>> {
+    const { data } = await api.post('/api/v1/learning/admin/featured/reviews', body, config);
+    return data;
+  },
+
+  /** List featured paths */
+  async getPaths(config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedPathResponse[]>> {
+    const { data } = await api.get('/api/v1/learning/admin/featured/paths', config);
+    return data;
+  },
+
+  /** Create a featured path */
+  async createPath({ body }: { body: UpsertFeaturedPathRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedPathResponse>> {
+    const { data } = await api.post('/api/v1/learning/admin/featured/paths', body, config);
+    return data;
+  },
+
+  /** List featured courses */
+  async getCourses(config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedCourseResponse[]>> {
+    const { data } = await api.get('/api/v1/learning/admin/featured/courses', config);
+    return data;
+  },
+
+  /** Feature a course */
+  async addCourse({ body }: { body: AddFeaturedItemRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedCourseResponse>> {
+    const { data } = await api.post('/api/v1/learning/admin/featured/courses', body, config);
+    return data;
+  },
+
+  /** Remove a featured review */
+  async removeReview({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/learning/admin/featured/reviews/${id}`, config);
+    return data;
+  },
+
+  /** Show or hide a featured review */
+  async updateReview_1({ id, body }: { id: string; body: UpdateFeaturedItemRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedReviewResponse>> {
+    const { data } = await api.patch(`/api/v1/learning/admin/featured/reviews/${id}`, body, config);
+    return data;
+  },
+
+  /** Remove a featured course */
+  async removeCourse({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/learning/admin/featured/courses/${id}`, config);
+    return data;
+  },
+
+  /** Show or hide a featured course */
+  async updateCourse_1({ id, body }: { id: string; body: UpdateFeaturedItemRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedCourseResponse>> {
+    const { data } = await api.patch(`/api/v1/learning/admin/featured/courses/${id}`, body, config);
+    return data;
+  },
+};
+
+// ── AdminDailyQuizService ──────────────────────────────────────────────
+export const AdminDailyQuizService = {
+
+  /** Update a question */
+  async update_2({ id, body }: { id: string; body: UpsertDailyQuizRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<DailyQuizResponse>> {
+    const { data } = await api.put(`/api/v1/learning/admin/daily-quiz/${id}`, body, config);
+    return data;
+  },
+
+  /** Delete a question */
+  async delete_1({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/learning/admin/daily-quiz/${id}`, config);
+    return data;
+  },
+
+  /** Reorder the pool (rotation follows this order) */
+  async reorder({ body }: { body: ReorderRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<DailyQuizResponse[]>> {
+    const { data } = await api.put('/api/v1/learning/admin/daily-quiz/order', body, config);
+    return data;
+  },
+
+  /** List the daily quiz pool */
+  async getAll(config?: AxiosRequestConfig): Promise<ApiResponse<DailyQuizResponse[]>> {
+    const { data } = await api.get('/api/v1/learning/admin/daily-quiz', config);
+    return data;
+  },
+
+  /** Add a question */
+  async create_2({ body }: { body: UpsertDailyQuizRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<DailyQuizResponse>> {
+    const { data } = await api.post('/api/v1/learning/admin/daily-quiz', body, config);
+    return data;
+  },
+
+  /** Preview today's question */
+  async getToday(config?: AxiosRequestConfig): Promise<ApiResponse<DailyQuizResponse>> {
+    const { data } = await api.get('/api/v1/learning/admin/daily-quiz/today', config);
+    return data;
+  },
+};
+
+// ── CourseService ──────────────────────────────────────────────
+export const CourseService = {
+
+  async getReadableCourseById({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${id}`, config);
+    return data;
+  },
+
+  async updateCourse({ id, body }: { id: string; body: UpdateCourseRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.put(`/api/v1/courses/${id}`, body, config);
+    return data;
+  },
+
+  /** Delete a draft course forever (owner only, never published, no learners) */
+  async deleteDraftCourse({ id }: { id: string }, config?: AxiosRequestConfig): Promise<void> {
+    const { data } = await api.delete(`/api/v1/courses/${id}`, config);
+    return data;
+  },
+
+  async getAllCourses({ page, size, query, sort, rating, priceFrom, priceTo, categoryId, instructorId, hasCertificate, onSale, durationFrom, durationTo }: { page?: number; size?: number; query?: string; sort?: string; rating?: number; priceFrom?: number; priceTo?: number; categoryId?: string; instructorId?: string; hasCertificate?: boolean; onSale?: boolean; durationFrom?: number; durationTo?: number }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<CourseResponse>> {
+    const { data } = await api.get('/api/v1/courses', { params: { page, size, query, sort, rating, priceFrom, priceTo, categoryId, instructorId, hasCertificate, onSale, durationFrom, durationTo }, ...config });
+    return data;
+  },
+
+  async createCourse({ body }: { body: CreateCourseRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.post('/api/v1/courses', body, config);
+    return data;
+  },
+
+  /** Withdraw a course from review */
+  async withdrawCourse({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${id}/withdraw`, undefined, config);
+    return data;
+  },
+
+  /** Unarchive course */
+  async unarchiveCourse({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${id}/unarchive`, undefined, config);
+    return data;
+  },
+
+  /** Submit course for approval */
+  async submitCourse({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${id}/submit`, undefined, config);
+    return data;
+  },
+
+  /** Archive course */
+  async archiveCourse({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${id}/archive`, undefined, config);
+    return data;
+  },
+
+  /** Move editable course section */
+  async moveSection({ id, sectionId, body }: { id: string; sectionId: string; body: MoveSectionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<SectionPositionResponse>> {
+    const { data } = await api.patch(`/api/v1/courses/${id}/curriculum/sections/${sectionId}/position`, body, config);
+    return data;
+  },
+
+  /** Move editable course lesson */
+  async moveLesson({ id, lessonId, body }: { id: string; lessonId: string; body: MoveLessonRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LessonPositionResponse>> {
+    const { data } = await api.patch(`/api/v1/courses/${id}/curriculum/lessons/${lessonId}/position`, body, config);
+    return data;
+  },
+
+  /** The last rejection's reason and located review notes (course team only) */
+  async getReviewNotes({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Rejection>> {
+    const { data } = await api.get(`/api/v1/courses/${id}/review-notes`, config);
+    return data;
+  },
+
+  async getRejectReason({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<RejectCourseResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${id}/reject-reason`, config);
+    return data;
+  },
+
+  /** What must be fixed before the course can be sent for review */
+  async getReadiness({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseReadiness>> {
+    const { data } = await api.get(`/api/v1/courses/${id}/readiness`, config);
+    return data;
+  },
+
+  /** Get editable course draft */
+  async getEditableCourseDraft({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${id}/draft`, config);
+    return data;
+  },
+
+  /** Get editable course curriculum */
+  async getEditableDraftCurriculum({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseCurriculumResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${id}/draft/curriculum`, config);
+    return data;
+  },
+
+  /** What the draft changes against the live course */
+  async getDraftChanges({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<DraftChanges>> {
+    const { data } = await api.get(`/api/v1/courses/${id}/draft/changes`, config);
+    return data;
+  },
+
+  async getReadableCurriculum({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseCurriculumResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${id}/curriculum`, config);
+    return data;
+  },
+
+  /** Get my courses */
+  async getMyCourses({ page, size, query, sort, rating, priceFrom, priceTo, status, publishStatus, categoryId }: { page?: number; size?: number; query?: string; sort?: string; rating?: number; priceFrom?: number; priceTo?: number; status?: string; publishStatus?: string; categoryId?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<CourseResponse>> {
+    const { data } = await api.get('/api/v1/courses/mine', { params: { page, size, query, sort, rating, priceFrom, priceTo, status, publishStatus, categoryId }, ...config });
+    return data;
+  },
+
+  async getCoursesByIds({ ids }: { ids: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse[]>> {
+    const { data } = await api.get('/api/v1/courses/ids', { params: { ids }, ...config });
+    return data;
+  },
+};
+
+// ── SectionService ──────────────────────────────────────────────
+export const SectionService = {
+
+  async updateSection({ courseId, sectionId, body }: { courseId: string; sectionId: string; body: UpdateSectionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<SectionResponse>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/sections/${sectionId}`, body, config);
+    return data;
+  },
+
+  async deleteSection({ courseId, sectionId }: { courseId: string; sectionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/courses/${courseId}/sections/${sectionId}`, config);
+    return data;
+  },
+
+  async createSection({ courseId, body }: { courseId: string; body: CreateSectionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<SectionResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/sections`, body, config);
+    return data;
+  },
+};
+
+// ── LessonService ──────────────────────────────────────────────
+export const LessonService = {
+
+  async updateLesson({ courseId, sectionId, lessonId, body }: { courseId: string; sectionId: string; lessonId: string; body: UpdateLessonRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LessonResponse>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/sections/${sectionId}/lessons/${lessonId}`, body, config);
+    return data;
+  },
+
+  async deleteLesson({ courseId, sectionId, lessonId }: { courseId: string; sectionId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/courses/${courseId}/sections/${sectionId}/lessons/${lessonId}`, config);
+    return data;
+  },
+
+  async createLesson({ courseId, sectionId, body }: { courseId: string; sectionId: string; body: CreateLessonRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LessonResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/sections/${sectionId}/lessons`, body, config);
+    return data;
+  },
+};
+
+// ── CoursePromoVideoService ──────────────────────────────────────────────
+export const CoursePromoVideoService = {
+
+  /** Set or replace the course intro video */
+  async putPromoVideo({ courseId, body }: { courseId: string; body: UpdateCoursePromoVideoRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/promo-video`, body, config);
+    return data;
+  },
+
+  /** Remove the course intro video */
+  async removePromoVideo({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.delete(`/api/v1/courses/${courseId}/promo-video`, config);
+    return data;
+  },
+};
+
+// ── VideoLessonService ──────────────────────────────────────────────
+export const VideoLessonService = {
+
+  async getVideoByLessonId({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<VideoLessonResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos`, config);
+    return data;
+  },
+
+  async updateVideoLesson({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: UpdateVideoLessonRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos`, body, config);
+    return data;
+  },
+
+  async createVideoLesson({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: CreateVideoLessonRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos`, body, config);
+    return data;
+  },
+};
+
+// ── SubtitleTrackService ──────────────────────────────────────────────
+export const SubtitleTrackService = {
+
+  async updateSubtitle({ courseId, lessonId, subtitleId, body }: { courseId: string; lessonId: string; subtitleId: string; body: UpdateSubtitleTrackRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<SubtitleTrackResponse>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles/${subtitleId}`, body, config);
+    return data;
+  },
+
+  async deleteSubtitle({ courseId, lessonId, subtitleId }: { courseId: string; lessonId: string; subtitleId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles/${subtitleId}`, config);
+    return data;
+  },
+
+  async getSubtitleContent({ courseId, lessonId, subtitleId }: { courseId: string; lessonId: string; subtitleId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<SubtitleContentResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles/${subtitleId}/content`, config);
+    return data;
+  },
+
+  async updateSubtitleContent({ courseId, lessonId, subtitleId, body }: { courseId: string; lessonId: string; subtitleId: string; body: UpdateSubtitleContentRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<SubtitleTrackResponse>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles/${subtitleId}/content`, body, config);
+    return data;
+  },
+
+  async getSubtitles({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<SubtitleTrackResponse[]>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles`, config);
+    return data;
+  },
+
+  async createSubtitle({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: CreateSubtitleTrackRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<SubtitleTrackResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles`, body, config);
+    return data;
+  },
+
+  async approveSubtitle({ courseId, lessonId, subtitleId }: { courseId: string; lessonId: string; subtitleId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<SubtitleTrackResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles/${subtitleId}/approve`, undefined, config);
+    return data;
+  },
+
+  async createTranslationJobs({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: TranslateSubtitleJobRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<SubtitleJobResponse[]>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles/ai/translations`, body, config);
+    return data;
+  },
+
+  async createDefaultSubtitleJob({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: GenerateDefaultSubtitleJobRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<SubtitleJobResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles/ai/default`, body, config);
+    return data;
+  },
+
+  async getSubtitleWordConfidence({ courseId, lessonId, subtitleId }: { courseId: string; lessonId: string; subtitleId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<SubtitleWordConfidenceResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles/${subtitleId}/word-confidence`, config);
+    return data;
+  },
+
+  async getSubtitlePresignedUrl({ courseId, lessonId, fileName, contentType, languageCode }: { courseId: string; lessonId: string; fileName: string; contentType: string; languageCode: string }, config?: AxiosRequestConfig): Promise<ApiResponse<PresignedUrlResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles/presigned-url`, { params: { fileName, contentType, languageCode }, ...config });
+    return data;
+  },
+
+  async getSubtitleJobs({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<SubtitleJobResponse[]>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles/jobs`, config);
+    return data;
+  },
+
+  async getSubtitleJob({ courseId, lessonId, jobId }: { courseId: string; lessonId: string; jobId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<SubtitleJobResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/subtitles/jobs/${jobId}`, config);
+    return data;
+  },
+};
+
+// ── VideoQuestionService ──────────────────────────────────────────────
+export const VideoQuestionService = {
+
+  async getQuestionById({ courseId, lessonId, id }: { courseId: string; lessonId: string; id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<VideoQuestionResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/questions/${id}`, config);
+    return data;
+  },
+
+  async updateQuestion({ courseId, lessonId, id, body }: { courseId: string; lessonId: string; id: string; body: UpdateVideoQuestionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<VideoQuestionResponse>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/questions/${id}`, body, config);
+    return data;
+  },
+
+  async deleteQuestion({ courseId, lessonId, id }: { courseId: string; lessonId: string; id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/questions/${id}`, config);
+    return data;
+  },
+
+  async getQuestionsByLessonId({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<VideoQuestionResponse[]>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/questions`, config);
+    return data;
+  },
+
+  async createQuestion({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: CreateVideoQuestionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<VideoQuestionResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/videos/questions`, body, config);
+    return data;
+  },
+};
+
+// ── QuizLessonService ──────────────────────────────────────────────
+export const QuizLessonService = {
+
+  async getQuizByLessonId({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizLessonResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/quizzes`, config);
+    return data;
+  },
+
+  /** Update quiz (no questions) */
+  async updateQuizSettings({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: UpdateQuizLessonRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/lessons/${lessonId}/quizzes`, body, config);
+    return data;
+  },
+
+  /** Create quiz with initial questions */
+  async createQuizLesson({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: CreateQuizLessonRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/quizzes`, body, config);
+    return data;
+  },
+
+  /** Sync quiz changes to learning service (with optional regrade trigger) */
+  async syncQuiz({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: SyncQuizRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/quizzes/sync`, body, config);
+    return data;
+  },
+};
+
+// ── QuizQuestionService ──────────────────────────────────────────────
+export const QuizQuestionService = {
+
+  /** Update a question (options use merge strategy: idâ†’update, no idâ†’create, missingâ†’delete) */
+  async updateQuestion_1({ lessonId, questionId, courseId, body }: { lessonId: string; questionId: string; courseId: string; body: UpdateQuizQuestionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizQuestionResponse>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/lessons/${lessonId}/quizzes/questions/${questionId}`, body, config);
+    return data;
+  },
+
+  /** Delete a question (blocked if it would violate numberOfQuestionPerQuizSession) */
+  async deleteQuestion_1({ lessonId, questionId, courseId }: { lessonId: string; questionId: string; courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/courses/${courseId}/lessons/${lessonId}/quizzes/questions/${questionId}`, config);
+    return data;
+  },
+
+  /** List all questions for a quiz */
+  async getQuestions({ lessonId, courseId }: { lessonId: string; courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizQuestionResponse[]>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/quizzes/questions`, config);
+    return data;
+  },
+
+  /** Add a question to a quiz */
+  async addQuestion({ lessonId, courseId, body }: { lessonId: string; courseId: string; body: CreateQuizQuestionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizQuestionResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/quizzes/questions`, body, config);
+    return data;
+  },
+};
+
+// ── LabLessonService ──────────────────────────────────────────────
+export const LabLessonService = {
+
+  /** The lab draft of a lesson */
+  async get_2({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabAuthoringPayload>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/lab`, config);
+    return data;
+  },
+
+  /** Save the whole lab draft and, unless check=false, start its check. A PROJECT save may carry If-Match: the draft hash last seen; a stale one answers 409 EDIT_CONFLICT */
+  async save({ courseId, lessonId, body, check }: { courseId: string; lessonId: string; body: SaveLabDraftRequest; check?: boolean }, config?: AxiosRequestConfig): Promise<ApiResponse<LabAuthoringPayload>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/lessons/${lessonId}/lab`, body, { params: { check }, ...config });
+    return data;
+  },
+
+  /** Start the lab draft of a LAB lesson */
+  async create({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: CreateLabRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LabAuthoringPayload>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/lab`, body, config);
+    return data;
+  },
+
+  /** Open the instructor's test machine on the current draft of an ENVIRONMENT lab (not metered) */
+  async openTestMachine({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabSessionResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/lab/sessions`, undefined, config);
+    return data;
+  },
+
+  /** The lab's published releases, newest first */
+  async releases({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabReleaseResponse[]>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/lab/releases`, config);
+    return data;
+  },
+
+  /** Publish the content whose check passed */
+  async publish({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: PublishLabRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LabReleaseResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/lab/releases`, body, config);
+    return data;
+  },
+
+  /** Start the check of an ENVIRONMENT draft on a throwaway machine (or return the one already run on this content) */
+  async startCheck({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: LabCheckStartRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LabEnvironmentValidationResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/lab/checks`, body, config);
+    return data;
+  },
+
+  /** The latest check of the lab draft (null before the first) */
+  async validation({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabValidationPayload>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/lab/validation`, config);
+    return data;
+  },
+
+  /** The stacks a PROJECT lab can use, with the tree a new lab starts from */
+  async stacks(config?: AxiosRequestConfig): Promise<ApiResponse<LabStackResponse[]>> {
+    const { data } = await api.get('/api/v1/courses/lab-stacks', config);
+    return data;
+  },
+
+  /** The runtimes a lab can offer */
+  async runtimes(config?: AxiosRequestConfig): Promise<ApiResponse<LabRuntimeResponse[]>> {
+    const { data } = await api.get('/api/v1/courses/lab-runtimes', config);
+    return data;
+  },
+
+  /** The base machines an ENVIRONMENT lab can start from, with the hosts their proxy allows, and what a STANDARD recipe may contain */
+  async environmentCatalog(config?: AxiosRequestConfig): Promise<ApiResponse<LabEnvironmentCatalogResponse>> {
+    const { data } = await api.get('/api/v1/courses/lab-environments', config);
+    return data;
+  },
+};
+
+// ── AssignmentLessonService ──────────────────────────────────────────────
+export const AssignmentLessonService = {
+
+  async getAssigmentByLessonId({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<AssignmentLessonResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/assignments`, config);
+    return data;
+  },
+
+  async updateAssigmentLesson({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: UpdateAssignmentLessonRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/lessons/${lessonId}/assignments`, body, config);
+    return data;
+  },
+
+  async createAssigmentLesson({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: CreateAssignmentLessonRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/assignments`, body, config);
+    return data;
+  },
+};
+
+// ── ArticleLessonService ──────────────────────────────────────────────
+export const ArticleLessonService = {
+
+  async getArticleByLessonId({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<ArticleLessonResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/articles`, config);
+    return data;
+  },
+
+  async updateArticleLesson({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: UpdateArticleLessonRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/lessons/${lessonId}/articles`, body, config);
+    return data;
+  },
+
+  async createArticleLesson({ courseId, lessonId, body }: { courseId: string; lessonId: string; body: CreateArticleLessonRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/articles`, body, config);
+    return data;
+  },
+};
+
+// ── CourseImageService ──────────────────────────────────────────────
+export const CourseImageService = {
+
+  async updateCourseImage({ imageId, courseId, body }: { imageId: string; courseId: string; body: UpdateCourseImageRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/images/${imageId}`, body, config);
+    return data;
+  },
+
+  async deleteCourseImage({ imageId, courseId }: { imageId: string; courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/courses/${courseId}/images/${imageId}`, config);
+    return data;
+  },
+
+  /** Reorder course images; the first becomes the cover */
+  async reorderCourseImages({ courseId, body }: { courseId: string; body: ReorderCourseImagesRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseImageResponse[]>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/images/order`, body, config);
+    return data;
+  },
+
+  async uploadCourseImages({ courseId, body }: { courseId: string; body: CreateCourseImageRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/images`, body, config);
+    return data;
+  },
+};
+
+// ── CertificateConditionsService ──────────────────────────────────────────────
+export const CertificateConditionsService = {
+
+  /** Get a course's certificate conditions (defaults when none were set) */
+  async get_3({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CertificateConditionsResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/certificate-conditions`, config);
+    return data;
+  },
+
+  /** Save a course's certificate conditions and re-check pending requests */
+  async save_1({ courseId, body }: { courseId: string; body: CertificateConditionsRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Saved>> {
+    const { data } = await api.put(`/api/v1/courses/${courseId}/certificate-conditions`, body, config);
+    return data;
+  },
+};
+
+// ── CategoryService ──────────────────────────────────────────────
+export const CategoryService = {
+
+  async updateCategory({ id, body }: { id: string; body: UpdateCategoryRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.put(`/api/v1/courses/categories/${id}`, body, config);
+    return data;
+  },
+
+  /** Delete a category no course or draft uses */
+  async deleteCategory({ id }: { id: string }, config?: AxiosRequestConfig): Promise<void> {
+    const { data } = await api.delete(`/api/v1/courses/categories/${id}`, config);
+    return data;
+  },
+
+  async getAllCategories(config?: AxiosRequestConfig): Promise<ApiResponse<CategorySummaryResponse[]>> {
+    const { data } = await api.get('/api/v1/courses/categories', config);
+    return data;
+  },
+
+  async createCategory({ body }: { body: CreateCategoryRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post('/api/v1/courses/categories', body, config);
+    return data;
+  },
+};
+
+// ── ReviewService ──────────────────────────────────────────────
+export const ReviewService = {
+
+  async updateReview({ reviewId, body }: { reviewId: string; body: UpdateReviewRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.put(`/api/v1/community/reviews/${reviewId}`, body, config);
+    return data;
+  },
+
+  async deleteReview({ reviewId }: { reviewId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/community/reviews/${reviewId}`, config);
+    return data;
+  },
+
+  /** Update review reply (Instructor only) */
+  async updateReviewReply({ replyId, body }: { replyId: string; body: UpdateReviewReplyRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.put(`/api/v1/community/reviews/replies/${replyId}`, body, config);
+    return data;
+  },
+
+  /** Delete review reply (Instructor only) */
+  async deleteReviewReply({ replyId }: { replyId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/community/reviews/replies/${replyId}`, config);
+    return data;
+  },
+
+  async answer({ reviewItemId, body }: { reviewItemId: string; body: ReviewAnswerRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<ReviewAnswerResponse>> {
+    const { data } = await api.post(`/api/v1/learning/reviews/${reviewItemId}/attempts`, body, config);
+    return data;
+  },
+
+  async getReviewsByCourseId({ courseId, page, size, sort, unreplied }: { courseId: string; page?: number; size?: number; sort?: string; unreplied?: boolean }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<ReviewResponse>> {
+    const { data } = await api.get('/api/v1/community/reviews', { params: { courseId, page, size, sort, unreplied }, ...config });
+    return data;
+  },
+
+  async createReview({ body }: { body: CreateReviewRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post('/api/v1/community/reviews', body, config);
+    return data;
+  },
+
+  async reportReview({ reviewId, body }: { reviewId: string; body: CreateReportReviewRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/community/reviews/${reviewId}/report`, body, config);
+    return data;
+  },
+
+  /** Reply to review (Instructor only) */
+  async createReviewReply({ reviewId, body }: { reviewId: string; body: CreateReviewReplyRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/community/reviews/${reviewId}/replies`, body, config);
+    return data;
+  },
+
+  async reactReview({ reviewId, body }: { reviewId: string; body: CreateReviewReactionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/community/reviews/${reviewId}/react`, body, config);
+    return data;
+  },
+
+  async today(config?: AxiosRequestConfig): Promise<ApiResponse<ReviewTodayResponse>> {
+    const { data } = await api.get('/api/v1/learning/reviews/today', config);
+    return data;
+  },
+};
+
+// ── CourseQnAService ──────────────────────────────────────────────
+export const CourseQnAService = {
+
+  async getQuestionById_1({ questionId }: { questionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<QuestionDto>> {
+    const { data } = await api.get(`/api/v1/community/qna/questions/${questionId}`, config);
+    return data;
+  },
+
+  async updateQuestion_2({ questionId, body }: { questionId: string; body: UpdateQuestionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<QuestionDto>> {
+    const { data } = await api.put(`/api/v1/community/qna/questions/${questionId}`, body, config);
+    return data;
+  },
+
+  async deleteQuestion_2({ questionId }: { questionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/community/qna/questions/${questionId}`, config);
+    return data;
+  },
+
+  async updateAnswer({ answerId, body }: { answerId: string; body: UpdateAnswerRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<AnswerDto>> {
+    const { data } = await api.put(`/api/v1/community/qna/answers/${answerId}`, body, config);
+    return data;
+  },
+
+  async deleteAnswer({ answerId }: { answerId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/community/qna/answers/${answerId}`, config);
+    return data;
+  },
+
+  async markAnswerHelpful({ answerId }: { answerId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.put(`/api/v1/community/qna/answers/${answerId}/helpful`, undefined, config);
+    return data;
+  },
+
+  async unmarkAnswerHelpful({ answerId }: { answerId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/community/qna/answers/${answerId}/helpful`, config);
+    return data;
+  },
+
+  async getQuestions_1({ courseId, lessonId, page, size, query, sort, unanswered }: { courseId: string; lessonId?: string; page?: number; size?: number; query?: string; sort?: string; unanswered?: boolean }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<QuestionDto>> {
+    const { data } = await api.get('/api/v1/community/qna/questions', { params: { courseId, lessonId, page, size, query, sort, unanswered }, ...config });
+    return data;
+  },
+
+  async createQuestion_1({ body }: { body: CreateQuestionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<QuestionDto>> {
+    const { data } = await api.post('/api/v1/community/qna/questions', body, config);
+    return data;
+  },
+
+  async upvoteQuestion({ questionId }: { questionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/community/qna/questions/${questionId}/upvote`, undefined, config);
+    return data;
+  },
+
+  async reportQuestion({ questionId, body }: { questionId: string; body: CreateQnAReportRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/community/qna/questions/${questionId}/report`, body, config);
+    return data;
+  },
+
+  async createAnswer({ body }: { body: CreateAnswerRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<AnswerDto>> {
+    const { data } = await api.post('/api/v1/community/qna/answers', body, config);
+    return data;
+  },
+
+  async upvoteAnswer({ answerId }: { answerId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/community/qna/answers/${answerId}/upvote`, undefined, config);
+    return data;
+  },
+
+  async reportAnswer({ answerId, body }: { answerId: string; body: CreateQnAReportRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/community/qna/answers/${answerId}/report`, body, config);
+    return data;
+  },
+
+  async getAnswersForQuestion({ questionId, page, size, sort }: { questionId: string; page?: number; size?: number; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<AnswerDto>> {
+    const { data } = await api.get(`/api/v1/community/qna/questions/${questionId}/answers`, { params: { page, size, sort }, ...config });
+    return data;
+  },
+
+  async getSimilarQuestions({ courseId, lessonId, text }: { courseId: string; lessonId?: string; text: string }, config?: AxiosRequestConfig): Promise<ApiResponse<QuestionDto[]>> {
+    const { data } = await api.get('/api/v1/community/qna/questions/similar', { params: { courseId, lessonId, text }, ...config });
+    return data;
+  },
+
+  async getReplies({ answerId, page, size, sort }: { answerId: string; page?: number; size?: number; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<AnswerDto>> {
+    const { data } = await api.get(`/api/v1/community/qna/answers/${answerId}/replies`, { params: { page, size, sort }, ...config });
     return data;
   },
 };
@@ -110,14 +1207,20 @@ export const DailyGoalService = {
 export const CertificateService = {
 
   /** Reject certificate request (For Instructor) */
-  async rejectCertificate({ requestId }: { requestId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CertificateRequestResponse>> {
-    const { data } = await api.put(`/api/v1/certificates/requests/${requestId}/reject`, undefined, config);
+  async rejectCertificate({ requestId, body }: { requestId: string; body: RejectCertificateRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<CertificateRequestResponse>> {
+    const { data } = await api.put(`/api/v1/certificates/requests/${requestId}/reject`, body, config);
     return data;
   },
 
   /** Approve certificate request (For Instructor) */
   async approveCertificate({ requestId }: { requestId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CertificateRequestResponse>> {
     const { data } = await api.put(`/api/v1/certificates/requests/${requestId}/approve`, undefined, config);
+    return data;
+  },
+
+  /** Approve several certificate requests (For Instructor) */
+  async approveCertificates({ body }: { body: ApproveCertificatesRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<BatchResult>> {
+    const { data } = await api.post('/api/v1/certificates/requests/approve-batch', body, config);
     return data;
   },
 
@@ -152,48 +1255,222 @@ export const CertificateService = {
   },
 };
 
-// ── QuizSessionService ──────────────────────────────────────────────
-export const QuizSessionService = {
+// ── LabService ──────────────────────────────────────────────
+export const LabService = {
 
-  /** Grade essay questions in a PENDING_GRADE quiz session */
-  async gradeEssay({ sessionId, body }: { sessionId: string; body: GradeEssayRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizSessionResponse>> {
-    const { data } = await api.post(`/api/v1/learning/quiz-sessions/${sessionId}/grade-essay`, body, config);
+  /** Save the learner's code for one runtime, or a PROJECT's files */
+  async saveWorkspace({ lessonId, body }: { lessonId: string; body: LabWorkspaceRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.put(`/api/v1/assessments/labs/${lessonId}/workspace`, body, config);
     return data;
   },
 
-  async submitQuizSession({ quizSessionId, body }: { quizSessionId: string; body: SubmitQuizSessionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizSessionResponse>> {
-    const { data } = await api.post(`/api/v1/learning/quiz-sessions/${quizSessionId}/submit`, body, config);
+  /** Submit the code for grading on every test */
+  async submit({ lessonId, body }: { lessonId: string; body: LabAttemptRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LabAttemptPayload>> {
+    const { data } = await api.post(`/api/v1/assessments/labs/${lessonId}/submissions`, body, config);
     return data;
   },
 
-  async chooseQuizSessionQuestion({ quizSessionId, body }: { quizSessionId: string; body: ChooseQuizAnswerRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post(`/api/v1/learning/quiz-sessions/${quizSessionId}/choose`, body, config);
+  /** Run the code on the visible tests or on custom input; a PROJECT runs its visible tests */
+  async run({ lessonId, body }: { lessonId: string; body: LabAttemptRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LabAttemptPayload>> {
+    const { data } = await api.post(`/api/v1/assessments/labs/${lessonId}/runs`, body, config);
     return data;
   },
 
-  async createQuizSession({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizSessionResponse>> {
-    const { data } = await api.post(`/api/v1/learning/courses/${courseId}/lessons/${lessonId}/quiz-sessions`, undefined, config);
+  /** The released lab of a lesson; a PROJECT's body carries kind PROJECT */
+  async get_4({ lessonId }: { lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabLearnerPayload>> {
+    const { data } = await api.get(`/api/v1/assessments/labs/${lessonId}`, config);
     return data;
   },
 
-  async getQuizSession({ quizSessionId }: { quizSessionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizSessionResponse>> {
-    const { data } = await api.get(`/api/v1/learning/quiz-sessions/${quizSessionId}`, config);
+  /** What the CozX lab tutor reads about this lab: the statement, the test or task names and the newest graded attempt's failures, as the learner sees them; 403 LAB_TUTOR_DISABLED when the instructor turned CozX off */
+  async tutorContext({ lessonId }: { lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabTutorContextResponse>> {
+    const { data } = await api.get(`/api/v1/assessments/labs/${lessonId}/tutor-context`, config);
     return data;
   },
 
-  async getQuizSessionQuestions({ quizSessionId, page, size, query, sort }: { quizSessionId: string; page?: number; size?: number; query?: string; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<QuizSessionQuestionResponse>> {
-    const { data } = await api.get(`/api/v1/learning/quiz-sessions/${quizSessionId}/questions`, { params: { page, size, query, sort }, ...config });
+  /** The learner's runs and submissions on a lab, newest first */
+  async attempts({ lessonId }: { lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabAttemptSummaryPayload[]>> {
+    const { data } = await api.get(`/api/v1/assessments/labs/${lessonId}/attempts`, config);
     return data;
   },
 
-  async getQuizSessions({ lessonId, userId, page, size, query, sort }: { lessonId: string; userId?: string; page?: number; size?: number; query?: string; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<QuizSessionResponse>> {
-    const { data } = await api.get(`/api/v1/learning/lessons/${lessonId}/quiz-sessions`, { params: { userId, page, size, query, sort }, ...config });
+  /** One of the learner's attempts; poll it while QUEUED or RUNNING */
+  async attempt({ attemptId }: { attemptId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabAttemptPayload>> {
+    const { data } = await api.get(`/api/v1/assessments/lab-attempts/${attemptId}`, config);
+    return data;
+  },
+};
+
+// ── AssignmentGradingService ──────────────────────────────────────────────
+export const AssignmentGradingService = {
+
+  /** Replace an assignment's criteria (they must add up to 10) */
+  async saveCriteria({ lessonId, body }: { lessonId: string; body: SaveCriteriaRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Criterion[]>> {
+    const { data } = await api.put(`/api/v1/assessments/assignments/${lessonId}/criteria`, body, config);
     return data;
   },
 
-  /** Get analytical statistics for a quiz */
-  async getQuizAnalytics({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizQuestionAnalyticsResponse[]>> {
-    const { data } = await api.get(`/api/v1/learning/courses/${courseId}/lessons/${lessonId}/quiz-sessions/analytics`, config);
+  /** Grade a submission with criteria, adjustments and feedback */
+  async grade({ submissionId, body }: { submissionId: string; body: GradeSubmissionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Submission>> {
+    const { data } = await api.put(`/api/v1/assessments/assignment-submissions/${submissionId}/grade`, body, config);
+    return data;
+  },
+
+  /** Comment on one line of a submitted file */
+  async addComment({ submissionId, body }: { submissionId: string; body: LineCommentRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LineComment>> {
+    const { data } = await api.post(`/api/v1/assessments/assignment-submissions/${submissionId}/comments`, body, config);
+    return data;
+  },
+
+  /** Criteria and submissions of an assignment, ungraded first */
+  async getGrading({ lessonId }: { lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<AssignmentGradingResponse>> {
+    const { data } = await api.get(`/api/v1/assessments/assignments/${lessonId}/grading`, config);
+    return data;
+  },
+
+  /** The text of a submitted text file (up to 512 KB) */
+  async attachmentText({ submissionId, attachmentId }: { submissionId: string; attachmentId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<AttachmentText>> {
+    const { data } = await api.get(`/api/v1/assessments/assignment-submissions/${submissionId}/attachments/${attachmentId}/text`, config);
+    return data;
+  },
+
+  /** Delete one of your line comments */
+  async deleteComment({ submissionId, commentId }: { submissionId: string; commentId: string }, config?: AxiosRequestConfig): Promise<void> {
+    const { data } = await api.delete(`/api/v1/assessments/assignment-submissions/${submissionId}/comments/${commentId}`, config);
+    return data;
+  },
+};
+
+// ── AdminCourseReviewNoteService ──────────────────────────────────────────────
+export const AdminCourseReviewNoteService = {
+
+  /** Edit a draft review note */
+  async update_3({ id, noteId, body }: { id: string; noteId: string; body: ReviewNoteRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<ReviewNoteResponse>> {
+    const { data } = await api.put(`/api/v1/admin/courses/${id}/review-notes/${noteId}`, body, config);
+    return data;
+  },
+
+  /** Delete a draft review note */
+  async delete_2({ id, noteId }: { id: string; noteId: string }, config?: AxiosRequestConfig): Promise<void> {
+    const { data } = await api.delete(`/api/v1/admin/courses/${id}/review-notes/${noteId}`, config);
+    return data;
+  },
+
+  /** Draft review notes of a course */
+  async drafts({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<ReviewNoteResponse[]>> {
+    const { data } = await api.get(`/api/v1/admin/courses/${id}/review-notes`, config);
+    return data;
+  },
+
+  /** Add a draft review note */
+  async create_3({ id, body }: { id: string; body: ReviewNoteRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<ReviewNoteResponse>> {
+    const { data } = await api.post(`/api/v1/admin/courses/${id}/review-notes`, body, config);
+    return data;
+  },
+};
+
+// ── AdminCourseService ──────────────────────────────────────────────
+export const AdminCourseService = {
+
+  /** Update course access policy */
+  async updateAccessPolicy({ id, body }: { id: string; body: UpdateCourseAccessPolicyRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseAccessPolicyResponse>> {
+    const { data } = await api.put(`/api/v1/admin/courses/${id}/access-policy`, body, config);
+    return data;
+  },
+
+  async rejectCourse({ id, body }: { id: string; body: RejectCourseRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.post(`/api/v1/admin/courses/${id}/reject`, body, config);
+    return data;
+  },
+
+  async approveCourse({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.post(`/api/v1/admin/courses/${id}/approve`, undefined, config);
+    return data;
+  },
+
+  async replayRecommendationEvents(config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post('/api/v1/admin/courses/recommendation/replay', undefined, config);
+    return data;
+  },
+
+  async getAllCourses_1({ page, size, query, sort, rating, priceFrom, priceTo, status, publishStatus, categoryId, instructorId }: { page?: number; size?: number; query?: string; sort?: string; rating?: number; priceFrom?: number; priceTo?: number; status?: string; publishStatus?: string; categoryId?: string; instructorId?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<CourseResponse>> {
+    const { data } = await api.get('/api/v1/admin/courses', { params: { page, size, query, sort, rating, priceFrom, priceTo, status, publishStatus, categoryId, instructorId }, ...config });
+    return data;
+  },
+
+  /** What is still missing in the submitted draft */
+  async getReadinessForReview({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseReadiness>> {
+    const { data } = await api.get(`/api/v1/admin/courses/${id}/readiness`, config);
+    return data;
+  },
+
+  /** The submitted draft, for review */
+  async getDraftForReview({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseResponse>> {
+    const { data } = await api.get(`/api/v1/admin/courses/${id}/draft`, config);
+    return data;
+  },
+
+  /** The submitted draft's curriculum, for review */
+  async getDraftCurriculumForReview({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseCurriculumResponse>> {
+    const { data } = await api.get(`/api/v1/admin/courses/${id}/draft/curriculum`, config);
+    return data;
+  },
+
+  /** What the submitted draft changes against the live course */
+  async getDraftChangesForReview({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<DraftChanges>> {
+    const { data } = await api.get(`/api/v1/admin/courses/${id}/draft/changes`, config);
+    return data;
+  },
+};
+
+// ── InstructorWorkspaceService ──────────────────────────────────────────────
+export const InstructorWorkspaceService = {
+
+  /** Your saved comments of one kind */
+  async templates({ kind }: { kind: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Response[]>> {
+    const { data } = await api.get('/api/v1/learning/instructor/comment-templates', { params: { kind }, ...config });
+    return data;
+  },
+
+  /** Save a comment to reuse */
+  async createTemplate({ body }: { body: CreateRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Response>> {
+    const { data } = await api.post('/api/v1/learning/instructor/comment-templates', body, config);
+    return data;
+  },
+
+  /** Learners, ratings and waiting work for a period */
+  async overview({ from, to, courseId }: { from: string; to: string; courseId?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<OverviewResponse>> {
+    const { data } = await api.get('/api/v1/learning/instructor/overview', { params: { from, to, courseId }, ...config });
+    return data;
+  },
+
+  /** The overview's course table as CSV */
+  async overviewCsv({ from, to }: { from: string; to: string }, config?: AxiosRequestConfig): Promise<void> {
+    const { data } = await api.get('/api/v1/learning/instructor/overview.csv', { params: { from, to }, ...config });
+    return data;
+  },
+
+  /** Waiting work grouped by course and kind */
+  async inbox({ courseId, kind, q }: { courseId?: string; kind?: string; q?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<InboxResponse>> {
+    const { data } = await api.get('/api/v1/learning/instructor/inbox', { params: { courseId, kind, q }, ...config });
+    return data;
+  },
+
+  /** Counters for the studio navigation */
+  async summary(config?: AxiosRequestConfig): Promise<ApiResponse<Summary>> {
+    const { data } = await api.get('/api/v1/learning/instructor/inbox/summary', config);
+    return data;
+  },
+
+  /** What you handled recently */
+  async activity({ kind, courseId, days }: { kind?: string; courseId?: string; days?: number }, config?: AxiosRequestConfig): Promise<ApiResponse<ActivityResponse[]>> {
+    const { data } = await api.get('/api/v1/learning/instructor/activity', { params: { kind, courseId, days }, ...config });
+    return data;
+  },
+
+  /** Delete one of your saved comments */
+  async deleteTemplate({ id }: { id: string }, config?: AxiosRequestConfig): Promise<void> {
+    const { data } = await api.delete(`/api/v1/learning/instructor/comment-templates/${id}`, config);
     return data;
   },
 };
@@ -201,8 +1478,8 @@ export const QuizSessionService = {
 // ── VideoTrackingService ──────────────────────────────────────────────
 export const VideoTrackingService = {
 
-  async getVideoLessonTrackingHistories({ courseId, lessonId, page, size, query, sort }: { courseId: string; lessonId: string; page?: number; size?: number; query?: string; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<VideoLessonTrackingHistoryResponse>> {
-    const { data } = await api.get(`/api/v1/learning/courses/${courseId}/lessons/${lessonId}/video-tracking`, { params: { page, size, query, sort }, ...config });
+  async getVideoLessonTrackingHistories({ courseId, lessonId, page, size, sort }: { courseId: string; lessonId: string; page?: number; size?: number; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<VideoLessonTrackingHistoryResponse>> {
+    const { data } = await api.get(`/api/v1/learning/courses/${courseId}/lessons/${lessonId}/video-tracking`, { params: { page, size, sort }, ...config });
     return data;
   },
 
@@ -246,6 +1523,12 @@ export const LearningProgressService = {
     return data;
   },
 
+  /** Lessons of the course locked for me by prerequisites, with what is missing */
+  async getLocks({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseLocksResponse>> {
+    const { data } = await api.get(`/api/v1/learning/course-progress/${courseId}/locks`, config);
+    return data;
+  },
+
   async getLearningItemProgressByCourseId({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LearningItemProgressResponse[]>> {
     const { data } = await api.get(`/api/v1/learning/course-progress/${courseId}/items`, config);
     return data;
@@ -264,35 +1547,6 @@ export const LearningProgressService = {
   },
 };
 
-// ── AssignmentService ──────────────────────────────────────────────
-export const AssignmentService = {
-
-  async getAssignmentSubmission({ assignmentId }: { assignmentId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<AssignmentSubmissionResponse>> {
-    const { data } = await api.get('/api/v1/learning/assignment-submissions', { params: { assignmentId }, ...config });
-    return data;
-  },
-
-  async submitAssignment({ body, assignmentId }: { body: CreateAssignmentSubmissionRequest; assignmentId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post('/api/v1/learning/assignment-submissions', body, { params: { assignmentId }, ...config });
-    return data;
-  },
-
-  async scoreAssignmentSubmission({ submissionId, score }: { submissionId: string; score: number }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post(`/api/v1/learning/assignment-submissions/${submissionId}/score`, undefined, { params: { score }, ...config });
-    return data;
-  },
-
-  async getAssignmentSubmissions({ assignmentId, page, size, query, sort }: { assignmentId: string; page?: number; size?: number; query?: string; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<AssignmentSubmissionResponse>> {
-    const { data } = await api.get('/api/v1/learning/assignment-submissions/list', { params: { assignmentId, page, size, query, sort }, ...config });
-    return data;
-  },
-
-  async deleteAssignmentSubmission({ submissionId }: { submissionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.delete(`/api/v1/learning/assignment-submissions/${submissionId}`, config);
-    return data;
-  },
-};
-
 // ── LearningActivityService ──────────────────────────────────────────────
 export const LearningActivityService = {
 
@@ -301,48 +1555,349 @@ export const LearningActivityService = {
     const { data } = await api.post('/api/v1/learning/activity', body, config);
     return data;
   },
-};
 
-// ── LearningPathService ──────────────────────────────────────────────
-export const LearningPathService = {
-
-  /** Get current user's learning paths */
-  async getLearningPaths(config?: AxiosRequestConfig): Promise<ApiResponse<LearningPathResponse[]>> {
-    const { data } = await api.get('/api/v1/learning-paths', config);
+  /** My study time: total, and each day of the current week (Monday first) */
+  async summary_1(config?: AxiosRequestConfig): Promise<ApiResponse<LearningActivitySummaryResponse>> {
+    const { data } = await api.get('/api/v1/learning/activity/summary', config);
     return data;
   },
 
-  /** Create current user's learning path */
-  async createLearningPath({ body }: { body: LearningPathRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LearningPathResponse>> {
-    const { data } = await api.post('/api/v1/learning-paths', body, config);
-    return data;
-  },
-
-  /** Get current user's learning path */
-  async getLearningPath({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LearningPathResponse>> {
-    const { data } = await api.get(`/api/v1/learning-paths/${id}`, config);
-    return data;
-  },
-
-  /** Get current user's active learning path */
-  async getActiveLearningPath(config?: AxiosRequestConfig): Promise<ApiResponse<LearningPathResponse>> {
-    const { data } = await api.get('/api/v1/learning-paths/active', config);
-    return data;
-  },
-
-  /** Drop current user's active learning path */
-  async dropActiveLearningPath(config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.delete('/api/v1/learning-paths/active', config);
+  /** The lesson to resume ("Học tiếp"), across all courses or in one course; 404 before any activity */
+  async last({ courseId }: { courseId?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LastActivityResponse>> {
+    const { data } = await api.get('/api/v1/learning/activity/last', { params: { courseId }, ...config });
     return data;
   },
 };
 
-// ── StreakService ──────────────────────────────────────────────
-export const StreakService = {
+// ── LabPackageService ──────────────────────────────────────────────
+export const LabPackageService = {
 
-  /** Get current user's streak */
-  async getMyStreak(config?: AxiosRequestConfig): Promise<ApiResponse<UserStreakResponse>> {
-    const { data } = await api.get('/api/v1/streaks/me', config);
+  /** Replace the lab draft with a YAML package; dryRun=true only reads it and says what it holds. A package of another kind than the lab is 400 LAB_PACKAGE_KIND */
+  async importPackage({ courseId, lessonId, dryRun }: { courseId: string; lessonId: string; dryRun?: boolean }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/lab/import`, undefined, { params: { dryRun }, ...config });
+    return data;
+  },
+
+  /** Start this lesson's lab from a template: the lab is created with the template's kind and its draft filled; 409 when the lesson has a lab */
+  async fromTemplate({ courseId, lessonId, templateId }: { courseId: string; lessonId: string; templateId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabAuthoringPayload>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/lessons/${lessonId}/lab/from-template/${templateId}`, undefined, config);
+    return data;
+  },
+
+  /** The lab draft as a YAML package (<lesson>.lab.yaml) */
+  async export({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<void> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/lessons/${lessonId}/lab/export`, config);
+    return data;
+  },
+
+  /** The lab templates cinx ships, for the gallery under the kind choice */
+  async templates_1(config?: AxiosRequestConfig): Promise<ApiResponse<TemplateResponse[]>> {
+    const { data } = await api.get('/api/v1/courses/lab-templates', config);
+    return data;
+  },
+};
+
+// ── CourseCollaborationService ──────────────────────────────────────────────
+export const CourseCollaborationService = {
+
+  /** List course instructors */
+  async list({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseInstructorMembershipResponse[]>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/collaborators`, config);
+    return data;
+  },
+
+  /** Invite an instructor */
+  async invite({ courseId, body }: { courseId: string; body: InviteCourseInstructorRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseInstructorMembershipResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/collaborators`, body, config);
+    return data;
+  },
+
+  /** Transfer course ownership */
+  async transferOwnership({ courseId, instructorId }: { courseId: string; instructorId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/collaborators/${instructorId}/transfer-ownership`, undefined, config);
+    return data;
+  },
+
+  /** Decline course invitation */
+  async decline({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseInstructorMembershipResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/collaborators/me/decline`, undefined, config);
+    return data;
+  },
+
+  /** Accept course invitation */
+  async accept({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseInstructorMembershipResponse>> {
+    const { data } = await api.post(`/api/v1/courses/${courseId}/collaborators/me/accept`, undefined, config);
+    return data;
+  },
+
+  /** Revoke collaborator */
+  async revoke({ courseId, instructorId }: { courseId: string; instructorId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/courses/${courseId}/collaborators/${instructorId}`, config);
+    return data;
+  },
+
+  /** Change collaborator role */
+  async updateRole({ courseId, instructorId, body }: { courseId: string; instructorId: string; body: UpdateCourseInstructorRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseInstructorMembershipResponse>> {
+    const { data } = await api.patch(`/api/v1/courses/${courseId}/collaborators/${instructorId}`, body, config);
+    return data;
+  },
+
+  /** Find the verified instructor behind an exact email (owner only) */
+  async lookup({ courseId, email }: { courseId: string; email: string }, config?: AxiosRequestConfig): Promise<ApiResponse<InstructorLookupResponse>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/collaborators/lookup`, { params: { email }, ...config });
+    return data;
+  },
+};
+
+// ── InstructorQnAService ──────────────────────────────────────────────
+export const InstructorQnAService = {
+
+  /** Post one instructor answer to several questions */
+  async answerTogether({ body }: { body: BatchAnswerRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<BatchResult>> {
+    const { data } = await api.post('/api/v1/community/qna/answers/batch', body, config);
+    return data;
+  },
+
+  /** A lesson's unanswered questions, most shared first */
+  async unanswered({ lessonId }: { lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Question[]>> {
+    const { data } = await api.get(`/api/v1/community/qna/instructor/lessons/${lessonId}/questions`, config);
+    return data;
+  },
+
+  /** Your instructor answers in a lesson, newest first */
+  async myAnswers({ lessonId }: { lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<PastAnswer[]>> {
+    const { data } = await api.get(`/api/v1/community/qna/instructor/lessons/${lessonId}/my-answers`, config);
+    return data;
+  },
+};
+
+// ── QuizSessionService ──────────────────────────────────────────────
+export const QuizSessionService = {
+
+  /** Grade essay questions in a PENDING_GRADE quiz session */
+  async gradeEssay({ sessionId, body }: { sessionId: string; body: GradeEssayRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizSessionResponse>> {
+    const { data } = await api.post(`/api/v1/assessments/quiz-sessions/${sessionId}/grade-essay`, body, config);
+    return data;
+  },
+
+  async submitQuizSession({ quizSessionId, body }: { quizSessionId: string; body: SubmitQuizSessionRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizSessionResponse>> {
+    const { data } = await api.post(`/api/v1/assessments/quiz-sessions/${quizSessionId}/submit`, body, config);
+    return data;
+  },
+
+  async chooseQuizSessionQuestion({ quizSessionId, body }: { quizSessionId: string; body: ChooseQuizAnswerRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/assessments/quiz-sessions/${quizSessionId}/choose`, body, config);
+    return data;
+  },
+
+  async createQuizSession({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizSessionResponse>> {
+    const { data } = await api.post(`/api/v1/assessments/courses/${courseId}/lessons/${lessonId}/quiz-sessions`, undefined, config);
+    return data;
+  },
+
+  async getQuizSession({ quizSessionId }: { quizSessionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizSessionResponse>> {
+    const { data } = await api.get(`/api/v1/assessments/quiz-sessions/${quizSessionId}`, config);
+    return data;
+  },
+
+  async getQuizSessionQuestions({ quizSessionId, page, size, sort }: { quizSessionId: string; page?: number; size?: number; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<QuizSessionQuestionResponse>> {
+    const { data } = await api.get(`/api/v1/assessments/quiz-sessions/${quizSessionId}/questions`, { params: { page, size, sort }, ...config });
+    return data;
+  },
+
+  async getQuizSessions({ lessonId, userId, page, size, sort }: { lessonId: string; userId?: string; page?: number; size?: number; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<QuizSessionResponse>> {
+    const { data } = await api.get(`/api/v1/assessments/lessons/${lessonId}/quiz-sessions`, { params: { userId, page, size, sort }, ...config });
+    return data;
+  },
+
+  /** Get analytical statistics for a quiz */
+  async getQuizAnalytics({ courseId, lessonId }: { courseId: string; lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizQuestionAnalyticsResponse[]>> {
+    const { data } = await api.get(`/api/v1/assessments/courses/${courseId}/lessons/${lessonId}/quiz-sessions/analytics`, config);
+    return data;
+  },
+};
+
+// ── LabSessionService ──────────────────────────────────────────────
+export const LabSessionService = {
+
+  /** Start the learner's machine for the lab, or queue for one; a second call returns the live session */
+  async start({ lessonId }: { lessonId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabSessionResponse>> {
+    const { data } = await api.post(`/api/v1/assessments/labs/${lessonId}/sessions`, undefined, config);
+    return data;
+  },
+
+  /** A one-time socket ticket (60 s) and the preview URL of a READY session */
+  async ticket({ sessionId }: { sessionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabSessionTicketResponse>> {
+    const { data } = await api.post(`/api/v1/assessments/lab-sessions/${sessionId}/ticket`, undefined, config);
+    return data;
+  },
+
+  /** A one-time ticket (60 s) to download the work dir of a READY session as .tar.gz */
+  async archiveTicket({ sessionId }: { sessionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabArchiveTicketResponse>> {
+    const { data } = await api.post(`/api/v1/assessments/lab-sessions/${sessionId}/archive-ticket`, undefined, config);
+    return data;
+  },
+
+  /** A session of the caller; asking keeps a queued one in the queue */
+  async get_5({ sessionId }: { sessionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabSessionResponse>> {
+    const { data } = await api.get(`/api/v1/assessments/lab-sessions/${sessionId}`, config);
+    return data;
+  },
+
+  /** End the caller's session and remove the machine */
+  async end({ sessionId }: { sessionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabSessionResponse>> {
+    const { data } = await api.delete(`/api/v1/assessments/lab-sessions/${sessionId}`, config);
+    return data;
+  },
+};
+
+// ── AssignmentService ──────────────────────────────────────────────
+export const AssignmentService = {
+
+  async getAssignmentSubmission({ assignmentId }: { assignmentId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<AssignmentSubmissionResponse>> {
+    const { data } = await api.get('/api/v1/assessments/assignment-submissions', { params: { assignmentId }, ...config });
+    return data;
+  },
+
+  async submitAssignment({ body, assignmentId }: { body: CreateAssignmentSubmissionRequest; assignmentId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post('/api/v1/assessments/assignment-submissions', body, { params: { assignmentId }, ...config });
+    return data;
+  },
+
+  async scoreAssignmentSubmission({ submissionId, score }: { submissionId: string; score: number }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/assessments/assignment-submissions/${submissionId}/score`, undefined, { params: { score }, ...config });
+    return data;
+  },
+
+  async getAssignmentSubmissions({ assignmentId, page, size, sort }: { assignmentId: string; page?: number; size?: number; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<AssignmentSubmissionResponse>> {
+    const { data } = await api.get('/api/v1/assessments/assignment-submissions/list', { params: { assignmentId, page, size, sort }, ...config });
+    return data;
+  },
+
+  async deleteAssignmentSubmission({ submissionId }: { submissionId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/assessments/assignment-submissions/${submissionId}`, config);
+    return data;
+  },
+};
+
+// ── AdminLabReviewService ──────────────────────────────────────────────
+export const AdminLabReviewService = {
+
+  /** Reject a ROOT lab release with a reason */
+  async reject({ releaseId, body }: { releaseId: string; body: RejectLabReviewRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LabReviewResponse>> {
+    const { data } = await api.post(`/api/v1/admin/lab-reviews/${releaseId}/reject`, body, config);
+    return data;
+  },
+
+  /** Approve a ROOT lab release: it publishes and the one learners had retires */
+  async approve({ releaseId }: { releaseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabReviewResponse>> {
+    const { data } = await api.post(`/api/v1/admin/lab-reviews/${releaseId}/approve`, undefined, config);
+    return data;
+  },
+
+  /** ROOT lab releases in one review status (PENDING_REVIEW unless given) */
+  async list_1({ status, page, size }: { status?: string; page?: number; size?: number }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<LabReviewResponse>> {
+    const { data } = await api.get('/api/v1/admin/lab-reviews', { params: { status, page, size }, ...config });
+    return data;
+  },
+
+  /** A ROOT lab release with its scripts, recipe and tasks */
+  async get_6({ releaseId }: { releaseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LabReviewResponse>> {
+    const { data } = await api.get(`/api/v1/admin/lab-reviews/${releaseId}`, config);
+    return data;
+  },
+};
+
+// ── AdminOwlSkinService ──────────────────────────────────────────────
+export const AdminOwlSkinService = {
+
+  /** Update an owl skin (active flag; season dates for SEASON items) */
+  async update_4({ code, body }: { code: string; body: UpdateOwlSkinRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<OwlSkinResponse>> {
+    const { data } = await api.patch(`/api/v1/learning/admin/owl-skins/${code}`, body, config);
+    return data;
+  },
+
+  /** List the owl skin catalog */
+  async getAll_1(config?: AxiosRequestConfig): Promise<ApiResponse<OwlSkinResponse[]>> {
+    const { data } = await api.get('/api/v1/learning/admin/owl-skins', config);
+    return data;
+  },
+};
+
+// ── MyCoursesService ──────────────────────────────────────────────
+export const MyCoursesService = {
+
+  /** My courses with progress, the lesson to resume and the certificate request, most recently studied first */
+  async myCourses(config?: AxiosRequestConfig): Promise<ApiResponse<MyCourseResponse[]>> {
+    const { data } = await api.get('/api/v1/learning/my-courses', config);
+    return data;
+  },
+};
+
+// ── InstructorCourseService ──────────────────────────────────────────────
+export const InstructorCourseService = {
+
+  /** My courses (owned or co-taught) with role, lifecycle and numbers */
+  async courses({ page, size, q, lifecycle, role, categoryId, sort, dir }: { page?: number; size?: number; q?: string; lifecycle?: string; role?: string; categoryId?: string; sort?: string; dir?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<InstructorCourseRow>> {
+    const { data } = await api.get('/api/v1/learning/instructor/courses', { params: { page, size, q, lifecycle, role, categoryId, sort, dir }, ...config });
+    return data;
+  },
+
+  /** One of my courses as a list row */
+  async course({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<InstructorCourseRow>> {
+    const { data } = await api.get(`/api/v1/learning/instructor/courses/${courseId}`, config);
+    return data;
+  },
+
+  /** A course's quizzes: attempts, average score, pass rate, essays waiting */
+  async quizzes({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<QuizSummary[]>> {
+    const { data } = await api.get(`/api/v1/learning/instructor/courses/${courseId}/quizzes`, config);
+    return data;
+  },
+
+  /** How many learners completed each lesson, in course order */
+  async lessonReach({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LessonReachResponse>> {
+    const { data } = await api.get(`/api/v1/learning/instructor/courses/${courseId}/lesson-reach`, config);
+    return data;
+  },
+
+  /** A course's learners, paged, with segment counts (no email) */
+  async learners({ courseId, page, size, q, filter, sort, dir }: { courseId: string; page?: number; size?: number; q?: string; filter?: string; sort?: string; dir?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseLearnersResponse>> {
+    const { data } = await api.get(`/api/v1/learning/instructor/courses/${courseId}/learners`, { params: { page, size, q, filter, sort, dir }, ...config });
+    return data;
+  },
+};
+
+// ── FeaturedContentService ──────────────────────────────────────────────
+export const FeaturedContentService = {
+
+  /** Featured learning paths (active, published courses only) */
+  async getFeaturedPaths(config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedPathResponse[]>> {
+    const { data } = await api.get('/api/v1/learning/featured-paths', config);
+    return data;
+  },
+
+  /** One featured path with its published courses in full (404 when inactive or empty) */
+  async getFeaturedPath({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedPathDetailResponse>> {
+    const { data } = await api.get(`/api/v1/learning/featured-paths/${id}`, config);
+    return data;
+  },
+
+  /** Public platform figures (cached 10 minutes) */
+  async getPublicStats(config?: AxiosRequestConfig): Promise<ApiResponse<PublicStatsResponse>> {
+    const { data } = await api.get('/api/v1/courses/stats/public', config);
+    return data;
+  },
+
+  /** Featured courses for the home carousel */
+  async getFeaturedCourses(config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedCourseResponse[]>> {
+    const { data } = await api.get('/api/v1/courses/featured', config);
+    return data;
+  },
+
+  /** Featured reviews for the home page */
+  async getFeaturedReviews(config?: AxiosRequestConfig): Promise<ApiResponse<FeaturedReviewResponse[]>> {
+    const { data } = await api.get('/api/v1/community/reviews/featured', config);
     return data;
   },
 };
@@ -383,6 +1938,126 @@ export const AdminLearningService = {
 
   async getCoursesProgressSummary({ courseIds }: { courseIds: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CoursesProgressSummaryResponse>> {
     const { data } = await api.get('/api/v1/learning/admin/courses/progress-summary', { params: { courseIds }, ...config });
+    return data;
+  },
+};
+
+// ── InstructorPublicService ──────────────────────────────────────────────
+export const InstructorPublicService = {
+
+  /** Public page of a verified instructor: profile, figures and categories */
+  async getPublicProfile({ instructorId }: { instructorId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<InstructorPublicResponse>> {
+    const { data } = await api.get(`/api/v1/instructors/${instructorId}`, config);
+    return data;
+  },
+};
+
+// ── EnrollmentService ──────────────────────────────────────────────
+export const EnrollmentService = {
+
+  async getMyEnrollments(config?: AxiosRequestConfig): Promise<ApiResponse<EnrollmentResponse[]>> {
+    const { data } = await api.get('/api/v1/enrollments', config);
+    return data;
+  },
+
+  async getUserSummary_1({ userId }: { userId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<UserEnrollmentSummaryResponse>> {
+    const { data } = await api.get(`/api/v1/enrollments/admin/users/${userId}/summary`, config);
+    return data;
+  },
+};
+
+// ── CourseLearnerService ──────────────────────────────────────────────
+export const CourseLearnerService = {
+
+  /** Names and avatars of the course's participants, for its instructors */
+  async summaries({ courseId, ids }: { courseId: string; ids: string }, config?: AxiosRequestConfig): Promise<ApiResponse<LearnerSummaryResponse[]>> {
+    const { data } = await api.get(`/api/v1/courses/${courseId}/learners/summaries`, { params: { ids }, ...config });
+    return data;
+  },
+};
+
+// ── CourseStatisticsService ──────────────────────────────────────────────
+export const CourseStatisticsService = {
+
+  /** Get my course statistics overview */
+  async getInstructorOverview({ groupBy, startDate, endDate }: { groupBy?: string; startDate?: string; endDate?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<InstructorCourseStatisticsOverviewResponse>> {
+    const { data } = await api.get('/api/v1/courses/mine/statistics/overview', { params: { groupBy, startDate, endDate }, ...config });
+    return data;
+  },
+
+  /** Get admin course statistics overview */
+  async getAdminOverview({ groupBy, startDate, endDate }: { groupBy?: string; startDate?: string; endDate?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<AdminCourseStatisticsOverviewResponse>> {
+    const { data } = await api.get('/api/v1/courses/admin/statistics/overview', { params: { groupBy, startDate, endDate }, ...config });
+    return data;
+  },
+};
+
+// ── CourseInvitationService ──────────────────────────────────────────────
+export const CourseInvitationService = {
+
+  /** My pending course invitations */
+  async myInvitations(config?: AxiosRequestConfig): Promise<ApiResponse<InvitationResponse[]>> {
+    const { data } = await api.get('/api/v1/courses/collaborators/invitations', config);
+    return data;
+  },
+};
+
+// ── AdminInstructorService ──────────────────────────────────────────────
+export const AdminInstructorService = {
+
+  async getCourseSummary({ instructorId }: { instructorId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<InstructorCourseSummaryResponse>> {
+    const { data } = await api.get(`/api/v1/courses/admin/instructors/${instructorId}/course-summary`, config);
+    return data;
+  },
+};
+
+// ── SocialStatisticsService ──────────────────────────────────────────────
+export const SocialStatisticsService = {
+
+  /** Get course review statistics */
+  async getReviewStatistics({ courseId }: { courseId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<ReviewStatisticsResponse>> {
+    const { data } = await api.get(`/api/v1/community/reviews/statistics/courses/${courseId}`, config);
+    return data;
+  },
+
+  /** Get report statistics overview */
+  async getReportOverview({ groupBy, startDate, endDate }: { groupBy?: string; startDate?: string; endDate?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<ReportStatisticsOverviewResponse>> {
+    const { data } = await api.get('/api/v1/community/reports/statistics/overview', { params: { groupBy, startDate, endDate }, ...config });
+    return data;
+  },
+
+  /** Get course QnA statistics */
+  async getCourseQnAStatistics({ courseId, groupBy, startDate, endDate }: { courseId: string; groupBy?: string; startDate?: string; endDate?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CourseQnAStatisticsResponse>> {
+    const { data } = await api.get(`/api/v1/community/qna/statistics/courses/${courseId}`, { params: { groupBy, startDate, endDate }, ...config });
+    return data;
+  },
+};
+
+// ── AdminReportService ──────────────────────────────────────────────
+export const AdminReportService = {
+
+  async getReports({ type, page, size, query, sort }: { type?: string; page?: number; size?: number; query?: string; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<AdminReportResponse>> {
+    const { data } = await api.get('/api/v1/community/reports', { params: { type, page, size, query, sort }, ...config });
+    return data;
+  },
+
+  async dismissReport({ reportId }: { reportId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/community/reports/${reportId}/dismiss`, config);
+    return data;
+  },
+
+  async deleteReportedContent({ reportId }: { reportId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.delete(`/api/v1/community/reports/${reportId}/content`, config);
+    return data;
+  },
+};
+
+// ── DailyQuizService ──────────────────────────────────────────────
+export const DailyQuizService = {
+
+  /** Today's teaser question for the public home page (404 when none is configured) */
+  async getToday_1(config?: AxiosRequestConfig): Promise<ApiResponse<DailyQuizResponse>> {
+    const { data } = await api.get('/api/v1/assessments/daily-quiz', config);
     return data;
   },
 };

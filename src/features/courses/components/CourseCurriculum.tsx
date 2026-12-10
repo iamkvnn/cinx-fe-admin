@@ -1,9 +1,10 @@
+import type { CurriculumSectionResponse } from "@/types/learningApi"
 import { PlayCircle, Clock } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 interface CourseCurriculumProps {
-  sections: any[]
+  sections: CurriculumSectionResponse[]
 }
 
 const formatDuration = (minutes: number | undefined) => {
@@ -25,8 +26,8 @@ export function CourseCurriculum({ sections }: CourseCurriculumProps) {
       <CardContent>
         {sections.length > 0 ? (
           <Accordion multiple className="w-full space-y-4">
-            {sections.map((section: any) => (
-              <AccordionItem key={section.id} value={section.id} className="border rounded-md px-4 bg-muted/30">
+            {sections.map((section) => (
+              <AccordionItem key={section.id} value={section.id ?? ""} className="border rounded-md px-4 bg-muted/30">
                 <AccordionTrigger className="hover:no-underline">
                   <div className="flex flex-col items-start text-left">
                     <span className="font-semibold">{section.title}</span>
@@ -38,7 +39,7 @@ export function CourseCurriculum({ sections }: CourseCurriculumProps) {
                 </AccordionTrigger>
                 <AccordionContent className="pt-2 pb-4">
                   <ul className="space-y-2 mt-2">
-                    {section.lessons?.map((lesson: any) => (
+                    {section.lessons?.map((lesson) => (
                       <li
                         key={lesson.id}
                         className="flex items-center justify-between py-2 px-3 rounded-md hover:bg-muted/50 text-sm border bg-background"

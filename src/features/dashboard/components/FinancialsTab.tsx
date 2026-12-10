@@ -4,13 +4,14 @@ import {
 } from "recharts"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 
+// a missing figure (no backend source since the statistics module retired) shows as "—", not as zero
 const formatCurrency = (val?: number) => {
-  if (val === undefined || val === null) return "0 ₫"
+  if (val === undefined || val === null) return "—"
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val)
 }
 
 const formatNumber = (val?: number) => {
-  if (val === undefined || val === null) return "0"
+  if (val === undefined || val === null) return "—"
   return val.toLocaleString('vi-VN')
 }
 
@@ -30,7 +31,7 @@ interface FinancialsTabProps {
     "Doanh thu gộp": number
     "Phí hệ thống": number
   }>
-  paymentRate: number
+  paymentRate: number | null
 }
 
 export function FinancialsTab({
@@ -67,7 +68,7 @@ export function FinancialsTab({
           <CardContent className="p-4 flex items-center justify-between">
             <div>
               <p className="text-xs text-muted-foreground font-medium">Tỷ lệ thanh toán</p>
-              <h4 className="text-xl font-bold mt-1">{paymentRate}%</h4>
+              <h4 className="text-xl font-bold mt-1">{paymentRate === null ? "—" : `${paymentRate}%`}</h4>
             </div>
             <div className="p-2 bg-amber-50 dark:bg-amber-900/10 text-amber-600 rounded-full">
               <Activity className="h-5 w-5" />
@@ -115,7 +116,7 @@ export function FinancialsTab({
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} dy={10} />
                   <YAxis axisLine={false} tickLine={false} tickFormatter={(val) => `${val / 1000000}M`} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
                   <Tooltip
-                    formatter={(val: any) => [formatCurrency(Number(val)), ""]}
+                    formatter={(val) => [formatCurrency(Number(val)), ""]}
                     contentStyle={{
                       backgroundColor: 'hsl(var(--popover))',
                       borderColor: 'hsl(var(--border))',

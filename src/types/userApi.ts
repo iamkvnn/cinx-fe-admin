@@ -3,8 +3,6 @@
 // DO NOT EDIT MANUALLY — regenerate from the OpenAPI spec
 // =============================================================
 
-import type { StatisticsByTimeResponse } from "./courseApi";
-
 // ── Domain types ───────────────────────────────────────────────
 
 export interface UpdateProfileRequest {
@@ -21,16 +19,13 @@ export interface UserDto {
   userId?: string;
   name?: string;
   email?: string;
-  role?: "USER" | "INSTRUCTOR" | "ADMIN";
   gender?: "MALE" | "FEMALE";
   isReceivePushNotification?: boolean;
   isInstructorVerified?: boolean;
-  status?: "UNVERIFIED" | "ACTIVE" | "BANNED";
   avatarUrl?: string;
   phoneNumber?: string;
   bio?: string;
-  xp?: number;
-  cvUrl?: string;
+  hasCv?: boolean;
   createdAt?: string;
   updatedAt?: string;
   lastAccessAt?: string;
@@ -39,10 +34,40 @@ export interface UserDto {
   partnershipTerminationReasonType?: "POLICY_VIOLATION" | "FRAUD_OR_MISCONDUCT" | "COPYRIGHT_VIOLATION" | "INACTIVE_INSTRUCTOR" | "OTHER";
   partnershipTerminationReasonDetail?: string;
   isPartnershipTerminated?: boolean;
+  instructorApplicationStatus?: "NONE" | "PENDING" | "APPROVED" | "REJECTED";
+  effectsEnabled?: boolean;
+  instructorApplicationSubmittedAt?: string;
+  instructorApplicationRejectionReason?: string;
 }
 
 export interface UpdatePreferredCategoriesRequest {
   categoryIds: string[];
+}
+
+export interface LearnerProfileRequest {
+  goal?: "CAREER_START" | "SKILL_UP" | "CERTIFICATE" | "PERSONAL";
+  level?: "BEGINNER" | "BASIC" | "ADVANCED";
+  minutesPerDay?: number;
+  contentLanguage?: "VI" | "EN" | "BOTH";
+  categoryIds?: string[];
+  personalizationConsent?: boolean;
+  usageAnalyticsConsent?: boolean;
+}
+
+export interface LearnerProfileDto {
+  goal?: "CAREER_START" | "SKILL_UP" | "CERTIFICATE" | "PERSONAL";
+  level?: "BEGINNER" | "BASIC" | "ADVANCED";
+  minutesPerDay?: number;
+  contentLanguage?: "VI" | "EN" | "BOTH";
+  categoryIds?: string[];
+  personalizationConsent?: boolean;
+  usageAnalyticsConsent?: boolean;
+  status?: "NONE" | "SKIPPED" | "COMPLETED";
+  updatedAt?: string;
+}
+
+export interface UpdateEffectsRequest {
+  enabled: boolean;
 }
 
 export interface PolicySectionRequest {
@@ -83,14 +108,31 @@ export interface PolicySectionResponse {
   orderIndex?: number;
 }
 
-export interface TerminatePartnershipRequest {
-  reasonType: "POLICY_VIOLATION" | "FRAUD_OR_MISCONDUCT" | "COPYRIGHT_VIOLATION" | "INACTIVE_INSTRUCTOR" | "OTHER";
-  reasonDetail?: string;
+export interface SendFriendRequestRequest {
+  userId: string;
 }
 
-export interface DeviceTokenRequest {
-  fcmToken: string;
-  deviceInfo?: string;
+export interface SentFriendRequestResponse {
+  id?: string;
+  status?: string;
+}
+
+export interface LearnerProfileAnswersRequest {
+  goal?: "CAREER_START" | "SKILL_UP" | "CERTIFICATE" | "PERSONAL";
+  level?: "BEGINNER" | "BASIC" | "ADVANCED";
+  minutesPerDay?: number;
+  contentLanguage?: "VI" | "EN" | "BOTH";
+}
+
+export interface OnboardProfileRequest {
+  name: string;
+  gender?: "MALE" | "FEMALE";
+  phoneNumber?: string;
+  bio?: string;
+  cvFileKey?: string;
+  preferredCategoryIds?: string[];
+  acceptedPolicyIds?: string[];
+  learningProfile?: LearnerProfileAnswersRequest;
 }
 
 export interface CreatePolicyRequest {
@@ -103,17 +145,49 @@ export interface CreatePolicyRequest {
   sections: PolicySectionRequest[];
 }
 
+export interface TerminatePartnershipRequest {
+  reasonType: "POLICY_VIOLATION" | "FRAUD_OR_MISCONDUCT" | "COPYRIGHT_VIOLATION" | "INACTIVE_INSTRUCTOR" | "OTHER";
+  reasonDetail?: string;
+}
+
+export interface InstructorApplicationRequest {
+  cvFileKey?: string;
+  bio?: string;
+}
+
+export interface FriendPageResponse {
+  items?: FriendResponse[];
+  nextCursor?: string;
+}
+
+export interface FriendResponse {
+  userId?: string;
+  name?: string;
+  avatarUrl?: string;
+  since?: string;
+}
+
+export interface FriendRelationResponse {
+  state?: string;
+  requestId?: string;
+}
+
+export interface FriendRequestResponse {
+  id?: string;
+  userId?: string;
+  name?: string;
+  avatarUrl?: string;
+  createdAt?: string;
+}
+
 export interface PresignedUrlResponse {
   fileKey?: string;
   presignedUrl?: string;
 }
 
-export interface UserStatisticsOverviewResponse {
-  newUsersInRange?: number;
-  usersByRole?: Record<string, number>;
-  instructorsByVerificationStatus?: Record<string, number>;
-  newUsersByTime?: StatisticsByTimeResponse[];
-  currentTotalUsers?: number;
+export interface CvLinkDto {
+  url?: string;
+  expiresAt?: string;
 }
 
 export interface PolicySummaryResponse {
@@ -127,4 +201,11 @@ export interface PolicySummaryResponse {
   effectiveAt?: string;
   publishedAt?: string;
   displayOrder?: number;
+}
+
+export interface PaginatedMetadata {
+  page?: number;
+  limit?: number;
+  totalElements?: number;
+  totalPages?: number;
 }

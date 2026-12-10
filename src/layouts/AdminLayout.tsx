@@ -1,20 +1,17 @@
 import { Outlet, NavLink, useNavigate } from "react-router-dom"
 import {
-  LayoutDashboard,
-  BookOpen,
-  Tags,
-  Users,
-  UserSquare2,
-  AlertTriangle,
-  Ticket,
   Bell,
   LogOut,
   User,
-  Shield,
+  KeyRound,
 } from "lucide-react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { ADMIN_NAVIGATION } from "@/app/routes"
 import { cn } from "@/lib/utils"
 import { useAuthStore } from "@/features/auth/store/useAuthStore"
+import { roleLabel } from "@/features/auth/claims"
+import { changePassword, logout } from "@/features/auth/session"
+import { AssistantPanel } from "@/features/assistant/AssistantPanel"
 import { useNotificationWebSocket } from "@/hooks/useNotificationWebSocket"
 import {
   DropdownMenu,
@@ -23,37 +20,21 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator
 } from "@/components/ui/dropdown-menu"
-import { UserService, NotificationService } from "@/services"
+import { NotificationService, UserService } from "@/services"
 import type { UserNotificationResponse } from "@/types"
 import { Badge } from "@/components/ui/badge"
 import { getNotificationFrontendUrl, getNotificationTypeLabel } from "@/utils/notificationHelper"
 
-const navigation = [
-  { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-  { name: 'Khóa học', href: '/courses', icon: BookOpen },
-  { name: 'Danh mục', href: '/categories', icon: Tags },
-  { name: 'Người dùng', href: '/users', icon: Users },
-  { name: 'Giảng viên', href: '/instructors', icon: UserSquare2 },
-  { name: 'Báo cáo', href: '/reports', icon: AlertTriangle },
-  { name: 'Mã giảm giá', href: '/coupons', icon: Ticket },
-  { name: 'Thông báo', href: '/notifications', icon: Bell },
-  { name: 'Chính sách', href: '/policies', icon: Shield },
-  { name: 'Cá nhân', href: '/profile', icon: User },
-]
-
 export function AdminLayout() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const clearTokens = useAuthStore((state) => state.clearTokens)
   const accessToken = useAuthStore((state) => state.accessToken)
+  const claims = useAuthStore((state) => state.claims)
 
   // Listen for real-time notifications via WebSocket
   useNotificationWebSocket(accessToken)
 
-  const handleLogout = () => {
-    clearTokens()
-    navigate('/login', { replace: true })
-  }
+  const handleLogout = () => void logout()
 
   // Fetch current user details
   const { data: currentUserData } = useQuery({
@@ -79,13 +60,13 @@ export function AdminLayout() {
   const toggleReadMutation = useMutation({
     mutationFn: (notificationId: string) => NotificationService.toggleRead({ notificationId }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["unread-count"] })
-      queryClient.invalidateQueries({ queryKey: ["header-notifications"] })
-      queryClient.invalidateQueries({ queryKey: ["notifications"] })
+      void queryClient.invalidateQueries({ queryKey: ["unread-count"] })
+      void queryClient.invalidateQueries({ queryKey: ["header-notifications"] })
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] })
     },
   })
 
-  const handleNotificationClick = (n: any) => {
+  const handleNotificationClick = (n: UserNotificationResponse) => {
     if (n.id) {
       toggleReadMutation.mutate(n.id)
     }
@@ -94,7 +75,7 @@ export function AdminLayout() {
       if (url.startsWith("http")) {
         window.open(url, "_blank")
       } else {
-        navigate(url)
+        void navigate(url)
       }
     }
   }
@@ -114,7 +95,7 @@ export function AdminLayout() {
         </div>
         <nav className="flex-1 overflow-y-auto py-4">
           <ul className="space-y-1.5 px-4">
-            {navigation.map((item) => (
+            {ADMIN_NAVIGATION.map((item) => (
               <li key={item.name}>
                 <NavLink
                   to={item.href}
@@ -217,15 +198,19 @@ export function AdminLayout() {
               } />
               <DropdownMenuContent align="end" className="w-56 p-2 border border-border/85 rounded-2xl shadow-xl bg-card">
                 <div className="px-3 py-2 border-b border-border/40 pb-2">
-                  <p className="text-sm font-semibold truncate text-foreground">{currentUser?.name || 'Admin'}</p>
-                  <p className="text-xs text-muted-foreground truncate">{currentUser?.email}</p>
+                  <p className="text-sm font-semibold truncate text-foreground">{currentUser?.name || claims?.name || 'Admin'}</p>
+                  <p className="text-xs text-muted-foreground truncate">{currentUser?.email || claims?.email}</p>
                   <span className="inline-block mt-1.5 px-1.5 py-0.5 rounded-md bg-primary/10 text-primary font-bold text-[10px] tracking-wider uppercase">
-                    {currentUser?.role || 'ADMIN'}
+                    {roleLabel(claims)}
                   </span>
                 </div>
                 <DropdownMenuItem onClick={() => navigate('/profile')} className="gap-2.5 mt-1 cursor-pointer">
                   <User className="h-4 w-4 text-muted-foreground" />
                   <span>Trang cá nhân</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => changePassword()} className="gap-2.5 cursor-pointer">
+                  <KeyRound className="h-4 w-4 text-muted-foreground" />
+                  <span>Đổi mật khẩu</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout} variant="destructive" className="gap-2.5 cursor-pointer">
@@ -241,6 +226,7 @@ export function AdminLayout() {
           <Outlet />
         </div>
       </main>
+      <AssistantPanel />
     </div>
   )
 }

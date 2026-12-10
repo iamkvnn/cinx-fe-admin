@@ -81,7 +81,8 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "p-3 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        // cells wrap so long titles and emails keep a table inside the page; headers stay on one line
+        "p-3 align-middle break-words [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

@@ -1,18 +1,21 @@
 import * as React from "react"
 import { Plus, Edit2, Trash2 } from "lucide-react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { DataTableWrapper } from "@/components/shared/data-table"
 import type { Column } from "@/components/shared/data-table"
+import { useConfirm } from "@/hooks/useConfirm"
 import { useTableState } from "@/hooks/useTableState"
+import { CATEGORIES_KEY } from "../queryKeys"
 import { CategoryService } from "@/services"
 import type { CategoryResponse, PaginatedApiResponse } from "@/types"
 
 const COLUMNS: Column<CategoryResponse>[] = [
   { key: "id", title: "ID", hideable: true, render: (c) => <span className="font-mono text-xs text-muted-foreground">{c.id?.substring(0, 8)}...</span> },
-  { key: "name", title: "Tên danh mục", sortable: true },
+  { key: "name", title: "Tên danh mục" },
   {
     key: "actions",
     title: "Hành động",
@@ -28,6 +31,7 @@ export function CategoriesPage() {
   const [editingCategory, setEditingCategory] = React.useState<CategoryResponse | null>(null)
   const [isAddOpen, setIsAddOpen] = React.useState(false)
   const [isEditOpen, setIsEditOpen] = React.useState(false)
+  const del = useConfirm<CategoryResponse>()
 
   const {
     page, pageSize, sortConfig, visibleColumns,
@@ -35,7 +39,7 @@ export function CategoriesPage() {
   } = useTableState(COLUMNS)
 
   const { data, isLoading } = useQuery({
-    queryKey: ["categories"],
+    queryKey: CATEGORIES_KEY,
     queryFn: () => CategoryService.getAllCategories(),
   })
 
@@ -43,7 +47,7 @@ export function CategoriesPage() {
     mutationFn: (name: string) =>
       CategoryService.createCategory({ body: { name } }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["categories"] })
+      void queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY })
       setIsAddOpen(false)
       setNewCategoryName("")
     },
@@ -53,20 +57,22 @@ export function CategoriesPage() {
     mutationFn: ({ id, name }: { id: string; name: string }) =>
       CategoryService.updateCategory({ id, body: { name } }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["categories"] })
+      void queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY })
       setIsEditOpen(false)
       setEditingCategory(null)
     },
   })
 
   const deleteMutation = useMutation({
-    mutationFn: async (_id: string) => {
-      alert("Delete category API not available yet.")
+    mutationFn: (id: string) => CategoryService.deleteCategory({ id }),
+    onSuccess: () => {
+      toast.success("Đã xoá danh mục")
+      void queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY })
     },
   })
 
   // Client-side search + pagination on flat list
-  const allCategories: CategoryResponse[] = (data?.data as any) ?? []
+  const allCategories: CategoryResponse[] = data?.data ?? []
   const filtered = React.useMemo(
     () =>
       allCategories.filter(
@@ -107,7 +113,7 @@ export function CategoriesPage() {
           <Button variant="ghost" size="icon" onClick={() => { setEditingCategory(cat); setIsEditOpen(true) }}>
             <Edit2 className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="text-destructive" onClick={() => cat.id && deleteMutation.mutate(cat.id)}>
+          <Button variant="ghost" size="icon" className="text-destructive" onClick={() => { if (cat.id) del.ask(cat) }}>
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
@@ -166,6 +172,12 @@ export function CategoriesPage() {
           />
         }
       />
+
+      {del.dialog({
+        title: (c) => `Xoá danh mục “${c.name}”?`,
+        confirmLabel: "Xoá",
+        onConfirm: (c) => { if (c.id) deleteMutation.mutate(c.id) },
+      })}
 
       {/* Edit Dialog */}
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>

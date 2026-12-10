@@ -1,3 +1,4 @@
+import { serverMessage } from "@/utils/errorHandler"
 import * as React from "react"
 import { AlertTriangle } from "lucide-react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -41,16 +42,16 @@ export function TerminatePartnershipDialog({
 
   const terminateMutation = useMutation({
     mutationFn: (body: TerminatePartnershipRequest) =>
-      UserService.terminatePartnership({ id: instructorId, body }),
+      UserService.terminatePartnership({ userId: instructorId, body }),
     onSuccess: () => {
       toast.success(`Đã chấm dứt hợp tác với giảng viên ${instructorName}`)
-      queryClient.invalidateQueries({ queryKey: ["instructors"] })
-      queryClient.invalidateQueries({ queryKey: ["instructor-detail", instructorId] })
+      void queryClient.invalidateQueries({ queryKey: ["instructors"] })
+      void queryClient.invalidateQueries({ queryKey: ["instructor-detail", instructorId] })
       onOpenChange(false)
       onSuccess?.()
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || "Đã xảy ra lỗi khi chấm dứt hợp tác")
+    onError: (error: unknown) => {
+      toast.error(serverMessage(error) || "Đã xảy ra lỗi khi chấm dứt hợp tác")
     },
   })
 
@@ -91,6 +92,7 @@ export function TerminatePartnershipDialog({
           <div className="grid gap-2">
             <Label htmlFor="reason-type">Lý do chính</Label>
             <Select
+              items={REASON_OPTIONS}
               value={reasonType}
               onValueChange={(val) => setReasonType(val as TerminationReasonType)}
             >

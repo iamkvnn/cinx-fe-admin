@@ -2,7 +2,8 @@ import { DollarSign, TrendingUp, Users, BookOpen } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 const formatCurrency = (val?: number) => {
-  if (val === undefined || val === null) return "0 ₫"
+  // no figure (reporting has no platform-fee total) is not the same as zero revenue
+  if (val === undefined || val === null) return "—"
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val)
 }
 
@@ -16,9 +17,7 @@ interface KPICardsProps {
     totalGrossRevenue?: number
     totalPlatformFeeRevenue?: number
   }
-  userOverview?: {
-    currentTotalUsers?: number
-  }
+  activeAccounts?: number
   courseOverview?: {
     currentPublishedCount?: number
   }
@@ -27,7 +26,7 @@ interface KPICardsProps {
 
 export function KPICards({
   platformOverview,
-  userOverview,
+  activeAccounts,
   courseOverview,
   totalCourses,
 }: KPICardsProps) {
@@ -64,14 +63,14 @@ export function KPICards({
       <Card className="hover:shadow-md transition-shadow relative overflow-hidden group">
         <div className="absolute top-0 left-0 w-1 h-full bg-purple-500" />
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">Tổng số người dùng</CardTitle>
+          <CardTitle className="text-sm font-medium text-muted-foreground">Tài khoản hoạt động</CardTitle>
           <div className="p-1.5 bg-purple-50 dark:bg-purple-900/20 text-purple-600 rounded-md">
             <Users className="h-4 w-4" />
           </div>
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{formatNumber(userOverview?.currentTotalUsers)}</div>
-          <p className="text-xs text-muted-foreground mt-1">Học viên, giảng viên và admin hiện có</p>
+          <div className="text-2xl font-bold">{formatNumber(activeAccounts)}</div>
+          <p className="text-xs text-muted-foreground mt-1">Tài khoản chưa bị khóa trên toàn nền tảng</p>
         </CardContent>
       </Card>
 

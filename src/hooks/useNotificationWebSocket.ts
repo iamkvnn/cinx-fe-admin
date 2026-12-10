@@ -14,14 +14,14 @@ export function useNotificationWebSocket(accessToken: string | null) {
   useEffect(() => {
     if (!accessToken) {
       if (clientRef.current) {
-        clientRef.current.deactivate()
+        void clientRef.current.deactivate()
         clientRef.current = null
       }
       return
     }
 
     // Determine the base WebSocket URL from env.API_URL
-    let brokerURL = ''
+    let brokerURL: string
     if (env.API_URL.startsWith('http')) {
       brokerURL = env.API_URL.replace(/^http/, 'ws') + '/ws/notifications'
     } else {
@@ -63,7 +63,7 @@ export function useNotificationWebSocket(accessToken: string | null) {
                   if (url.startsWith("http")) {
                     window.open(url, "_blank")
                   } else {
-                    navigate(url)
+                    void navigate(url)
                   }
                 }
               }
@@ -71,9 +71,9 @@ export function useNotificationWebSocket(accessToken: string | null) {
           })
 
           // Invalidate cache queries so UI updates automatically
-          queryClient.invalidateQueries({ queryKey: ['unread-count'] })
-          queryClient.invalidateQueries({ queryKey: ['header-notifications'] })
-          queryClient.invalidateQueries({ queryKey: ['notifications'] })
+          void queryClient.invalidateQueries({ queryKey: ['unread-count'] })
+          void queryClient.invalidateQueries({ queryKey: ['header-notifications'] })
+          void queryClient.invalidateQueries({ queryKey: ['notifications'] })
         } catch (error) {
           console.error('[STOMP] Error parsing message body:', error)
         }
@@ -94,7 +94,7 @@ export function useNotificationWebSocket(accessToken: string | null) {
 
     return () => {
       console.log('[STOMP] Deactivating connection...')
-      client.deactivate()
+      void client.deactivate()
       clientRef.current = null
     }
   }, [accessToken, queryClient])

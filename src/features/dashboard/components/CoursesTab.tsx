@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 
 const formatNumber = (val?: number) => {
-  if (val === undefined || val === null) return "0"
+  if (val === undefined || val === null) return "—"
   return val.toLocaleString('vi-VN')
 }
 

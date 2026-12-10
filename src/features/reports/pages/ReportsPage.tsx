@@ -82,16 +82,17 @@ export function ReportsPage() {
     queryKey: ["reports", page, pageSize],
     queryFn: async () => {
       const res = await AdminReportService.getReports({ page, size: pageSize })
-      const raw = res as any
+      const raw = res as unknown as PaginatedApiResponse<AdminReportResponse>
       return {
         success: raw.success,
         message: raw.message,
         data: raw.data || [],
+        // the backend nests paging under meta (PaginationWrapper)
         meta: {
-          page: raw.page ?? 1,
-          limit: raw.size ?? 10,
-          totalElements: raw.totalElements ?? 0,
-          totalPages: raw.totalPages ?? 0,
+          page: raw.meta?.page ?? 1,
+          limit: raw.meta?.limit ?? pageSize,
+          totalElements: raw.meta?.totalElements ?? 0,
+          totalPages: raw.meta?.totalPages ?? 0,
         }
       } as PaginatedApiResponse<AdminReportResponse>
     },
@@ -100,7 +101,7 @@ export function ReportsPage() {
   const dismissMutation = useMutation({
     mutationFn: (reportId: string) => AdminReportService.dismissReport({ reportId }),
     onSuccess: () => { 
-      queryClient.invalidateQueries({ queryKey: ["reports"] })
+      void queryClient.invalidateQueries({ queryKey: ["reports"] })
       setIsDetailOpen(false) 
     },
   })
@@ -108,7 +109,7 @@ export function ReportsPage() {
   const deleteContentMutation = useMutation({
     mutationFn: (reportId: string) => AdminReportService.deleteReportedContent({ reportId }),
     onSuccess: () => { 
-      queryClient.invalidateQueries({ queryKey: ["reports"] })
+      void queryClient.invalidateQueries({ queryKey: ["reports"] })
       setIsDetailOpen(false) 
     },
   })

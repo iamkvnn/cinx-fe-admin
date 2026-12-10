@@ -12,16 +12,25 @@ import type {
 } from '@/types';
 import type {
   CreatePolicyRequest,
-  DeviceTokenRequest,
+  CvLinkDto,
+  FriendPageResponse,
+  FriendRelationResponse,
+  FriendRequestResponse,
+  InstructorApplicationRequest,
+  LearnerProfileDto,
+  LearnerProfileRequest,
+  OnboardProfileRequest,
   PolicyDetailResponse,
   PolicySummaryResponse,
   PresignedUrlResponse,
+  SendFriendRequestRequest,
+  SentFriendRequestResponse,
   TerminatePartnershipRequest,
+  UpdateEffectsRequest,
   UpdatePolicyRequest,
   UpdatePreferredCategoriesRequest,
   UpdateProfileRequest,
   UserDto,
-  UserStatisticsOverviewResponse,
 } from '@/types';
 
 // ─────────────────────────────────────────────────────────────────
@@ -29,62 +38,97 @@ import type {
 // ── UserService ──────────────────────────────────────────────
 export const UserService = {
 
-  /** Get user by ID */
-  async getUserById({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<UserDto>> {
-    const { data } = await api.get(`/api/v1/users/${id}`, config);
-    return data;
-  },
-
   /** Update user profile */
   async updateUser({ id, body }: { id: string; body: UpdateProfileRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<UserDto>> {
-    const { data } = await api.put(`/api/v1/users/${id}`, body, config);
+    const { data } = await api.put(`/api/v1/profiles/${id}`, body, config);
     return data;
   },
 
   /** Update preferred categories */
   async updatePreferredCategories({ body }: { body: UpdatePreferredCategoriesRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.put('/api/v1/users/me/preferred-categories', body, config);
+    const { data } = await api.put('/api/v1/profiles/me/preferred-categories', body, config);
     return data;
   },
 
-  /** Approve instructor (admin) */
-  async verifyInstructor({ id }: { id: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post(`/api/v1/users/${id}/verify-instructor`, undefined, config);
+  /** Turn decorative animations on or off for the caller */
+  async updateEffects({ body }: { body: UpdateEffectsRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<UserDto>> {
+    const { data } = await api.put('/api/v1/profiles/me/effects', body, config);
     return data;
   },
 
   /** Terminate partnership with instructor (admin) */
-  async terminatePartnership({ id, body }: { id: string; body: TerminatePartnershipRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post(`/api/v1/users/${id}/terminate-partnership`, body, config);
+  async terminatePartnership({ userId, body }: { userId: string; body: TerminatePartnershipRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/instructor-partnerships/${userId}/terminate`, body, config);
+    return data;
+  },
+
+  /** Apply to teach with a private CV and an introduction */
+  async applyInstructor({ body }: { body: InstructorApplicationRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<UserDto>> {
+    const { data } = await api.post('/api/v1/instructor-applications', body, config);
     return data;
   },
 
   /** Reject instructor (admin) */
-  async rejectInstructor({ id, reason }: { id: string; reason: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post(`/api/v1/users/${id}/reject-instructor`, undefined, { params: { reason }, ...config });
+  async rejectInstructor({ applicationId, reason }: { applicationId: string; reason: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/instructor-applications/${applicationId}/reject`, undefined, { params: { reason }, ...config });
     return data;
   },
 
-  /** Save FCM device token */
-  async saveDeviceToken({ body }: { body: DeviceTokenRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
-    const { data } = await api.post('/api/v1/users/device-tokens', body, config);
-    return data;
-  },
-
-  /** List all users (admin) */
-  async getAllUsers({ page, size, query, sort, role, isInstructorVerified }: { page?: number; size?: number; query?: string; sort?: string; role?: string; isInstructorVerified?: boolean }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<UserDto>> {
-    const { data } = await api.get('/api/v1/users', { params: { page, size, query, sort, role, isInstructorVerified }, ...config });
+  /** Approve instructor (admin) */
+  async verifyInstructor({ applicationId }: { applicationId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, unknown>>> {
+    const { data } = await api.post(`/api/v1/instructor-applications/${applicationId}/approve`, undefined, config);
     return data;
   },
 
   /** Get current user profile */
   async getCurrentUser(config?: AxiosRequestConfig): Promise<ApiResponse<UserDto>> {
-    const { data } = await api.get('/api/v1/users/me', config);
+    const { data } = await api.get('/api/v1/profiles/me', config);
     return data;
   },
 
-  async getUsersByIds({ ids }: { ids: string }, config?: AxiosRequestConfig): Promise<ApiResponse<UserDto[]>> {
-    const { data } = await api.get('/api/v1/users/ids', { params: { ids }, ...config });
+  /** A 10-minute link to the caller's CV */
+  async getOwnCvLink(config?: AxiosRequestConfig): Promise<ApiResponse<CvLinkDto>> {
+    const { data } = await api.get('/api/v1/profiles/me/cv-url', config);
+    return data;
+  },
+
+  /** List all users (admin) */
+  async getAllUsers({ page, size, query, sort, isInstructorVerified, instructorApplicationStatus }: { page?: number; size?: number; query?: string; sort?: string; isInstructorVerified?: boolean; instructorApplicationStatus?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<UserDto>> {
+    const { data } = await api.get('/api/v1/admin/profiles', { params: { page, size, query, sort, isInstructorVerified, instructorApplicationStatus }, ...config });
+    return data;
+  },
+
+  /** Get user by ID */
+  async getUserById({ userId }: { userId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<UserDto>> {
+    const { data } = await api.get(`/api/v1/admin/profiles/${userId}`, config);
+    return data;
+  },
+
+  /** A 10-minute link to an applicant's CV (admin) */
+  async getCvLink({ userId }: { userId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<CvLinkDto>> {
+    const { data } = await api.get(`/api/v1/admin/profiles/${userId}/cv-url`, config);
+    return data;
+  },
+};
+
+// ── LearnerProfileService ──────────────────────────────────────────────
+export const LearnerProfileService = {
+
+  /** My learning profile */
+  async get(config?: AxiosRequestConfig): Promise<ApiResponse<LearnerProfileDto>> {
+    const { data } = await api.get('/api/v1/profiles/me/learning-profile', config);
+    return data;
+  },
+
+  /** Save my learning profile */
+  async save({ body }: { body: LearnerProfileRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<LearnerProfileDto>> {
+    const { data } = await api.put('/api/v1/profiles/me/learning-profile', body, config);
+    return data;
+  },
+
+  /** Answer my learning profile later */
+  async skip(config?: AxiosRequestConfig): Promise<ApiResponse<LearnerProfileDto>> {
+    const { data } = await api.post('/api/v1/profiles/me/learning-profile/skip', undefined, config);
     return data;
   },
 };
@@ -139,22 +183,79 @@ export const PolicyService = {
   },
 };
 
+// ── FriendService ──────────────────────────────────────────────
+export const FriendService = {
+
+  /** My open friend requests, incoming or outgoing */
+  async requests({ direction }: { direction?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<FriendRequestResponse[]>> {
+    const { data } = await api.get('/api/v1/users/me/friend-requests', { params: { direction }, ...config });
+    return data;
+  },
+
+  /** Ask a user to be friends; accepts theirs when they already asked */
+  async send({ body }: { body: SendFriendRequestRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<SentFriendRequestResponse>> {
+    const { data } = await api.post('/api/v1/users/me/friend-requests', body, config);
+    return data;
+  },
+
+  /** Decline a request addressed to me; the sender is not told */
+  async decline({ id }: { id: string }, config?: AxiosRequestConfig): Promise<void> {
+    const { data } = await api.post(`/api/v1/users/me/friend-requests/${id}/decline`, undefined, config);
+    return data;
+  },
+
+  /** Accept a request addressed to me */
+  async accept({ id }: { id: string }, config?: AxiosRequestConfig): Promise<void> {
+    const { data } = await api.post(`/api/v1/users/me/friend-requests/${id}/accept`, undefined, config);
+    return data;
+  },
+
+  /** My friends, newest first */
+  async list({ cursor, limit }: { cursor?: string; limit?: number }, config?: AxiosRequestConfig): Promise<ApiResponse<FriendPageResponse>> {
+    const { data } = await api.get('/api/v1/users/me/friends', { params: { cursor, limit }, ...config });
+    return data;
+  },
+
+  /** Where I stand with each of at most 50 users */
+  async relations({ userIds }: { userIds?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<Record<string, FriendRelationResponse>>> {
+    const { data } = await api.get('/api/v1/users/me/friends/relations', { params: { userIds }, ...config });
+    return data;
+  },
+
+  /** Unfriend; the other user is not told */
+  async unfriend({ userId }: { userId: string }, config?: AxiosRequestConfig): Promise<void> {
+    const { data } = await api.delete(`/api/v1/users/me/friends/${userId}`, config);
+    return data;
+  },
+
+  /** Cancel a request I sent */
+  async cancel({ id }: { id: string }, config?: AxiosRequestConfig): Promise<void> {
+    const { data } = await api.delete(`/api/v1/users/me/friend-requests/${id}`, config);
+    return data;
+  },
+};
+
+// ── ProfileOnboardingService ──────────────────────────────────────────────
+export const ProfileOnboardingService = {
+
+  async onboard({ body }: { body: OnboardProfileRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<UserDto>> {
+    const { data } = await api.post('/api/v1/profiles/me/onboarding', body, config);
+    return data;
+  },
+};
+
 // ── PresignedUrlService ──────────────────────────────────────────────
 export const PresignedUrlService = {
 
   /** Get presigned URL for avatar upload */
   async getPresignedUrl({ fileName, contentType }: { fileName: string; contentType: string }, config?: AxiosRequestConfig): Promise<ApiResponse<PresignedUrlResponse>> {
-    const { data } = await api.get('/api/v1/users/upload/presigned-url', { params: { fileName, contentType }, ...config });
+    const { data } = await api.get('/api/v1/profiles/upload/presigned-url', { params: { fileName, contentType }, ...config });
     return data;
   },
-};
 
-// ── UserStatisticsService ──────────────────────────────────────────────
-export const UserStatisticsService = {
-
-  /** Get user statistics overview */
-  async getOverview({ groupBy, startDate, endDate }: { groupBy?: string; startDate?: string; endDate?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<UserStatisticsOverviewResponse>> {
-    const { data } = await api.get('/api/v1/users/statistics/overview', { params: { groupBy, startDate, endDate }, ...config });
+  /** Get a presigned URL for a private CV upload (PDF) */
+  async getCvPresignedUrl({ size }: { size: number }, config?: AxiosRequestConfig): Promise<ApiResponse<PresignedUrlResponse>> {
+    const { data } = await api.get('/api/v1/profiles/upload/cv-presigned-url', { params: { size }, ...config });
     return data;
   },
 };

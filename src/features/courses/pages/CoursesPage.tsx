@@ -9,10 +9,13 @@ import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { DataTableWrapper } from "@/components/shared/data-table"
 import type { Column } from "@/components/shared/data-table"
+import { CATEGORIES_KEY } from "@/features/categories/queryKeys"
 import { useTableState } from "@/hooks/useTableState"
 import { AdminCourseService, CategoryService, UserService } from "@/services"
 import type { CourseResponse, PaginatedApiResponse } from "@/types"
 import { StatusBadge, getCourseDisplayStatus } from "../components/StatusBadge"
+import { useDebouncedValue } from "@/hooks/useDebouncedValue"
+import { sortParam } from "@/lib/sort"
 
 const formatPrice = (p: number | undefined) =>
   p === undefined ? "0 ₫" : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(p)
@@ -20,6 +23,12 @@ const formatPrice = (p: number | undefined) =>
 const formatDate = (d: string | undefined) =>
   d ? new Date(d).toLocaleDateString("vi-VN") : ""
 
+
+const STATUS_FILTER_LABELS: Record<string, string> = {
+  ALL: "Tất cả trạng thái", WAITING_APPROVAL: "Chờ duyệt", PUBLISHED: "Đã xuất bản", REJECTED: "Từ chối", DRAFT: "Bản nháp", ARCHIVED: "Lưu trữ",
+}
+
+const RATING_FILTER_LABELS: Record<string, string> = { ALL: "Tất cả đánh giá", 4: "≥ 4 sao", 3: "≥ 3 sao", 2: "≥ 2 sao", 1: "≥ 1 sao" }
 
 const COLUMNS: Column<CourseResponse>[] = [
   { key: "id", title: "Mã KH", hideable: true, render: (c) => <span className="font-mono text-xs text-muted-foreground">{c.id?.substring(0, 8)}...</span> },
@@ -33,7 +42,7 @@ const COLUMNS: Column<CourseResponse>[] = [
       </div>
     )
   },
-  { key: "price", title: "Giá bán", sortable: true, render: (c) => formatPrice(c.price as any) },
+  { key: "price", title: "Giá bán", sortable: true, render: (c) => formatPrice(c.price) },
   { key: "updatedAt", title: "Cập nhật", hideable: true, render: (c) => formatDate(c.updatedAt || c.createdAt) },
   { key: "status", title: "Trạng thái", render: (c) => <StatusBadge status={getCourseDisplayStatus(c)} /> },
   { key: "actions", title: "Hành động", className: "text-right", render: () => null },
@@ -42,7 +51,7 @@ const COLUMNS: Column<CourseResponse>[] = [
 export function CoursesPage() {
   const navigate = useNavigate()
   const [searchTerm, setSearchTerm] = React.useState("")
-  const [debouncedSearch, setDebouncedSearch] = React.useState("")
+  const debouncedSearch = useDebouncedValue(searchTerm)
   const [statusFilter, setStatusFilter] = React.useState("ALL")
   
   const [categoryFilter, setCategoryFilter] = React.useState("ALL")
@@ -50,10 +59,10 @@ export function CoursesPage() {
   const [ratingFilter, setRatingFilter] = React.useState("ALL")
   
   const [priceFrom, setPriceFrom] = React.useState("")
-  const [debouncedPriceFrom, setDebouncedPriceFrom] = React.useState("")
+  const debouncedPriceFrom = useDebouncedValue(priceFrom)
   
   const [priceTo, setPriceTo] = React.useState("")
-  const [debouncedPriceTo, setDebouncedPriceTo] = React.useState("")
+  const debouncedPriceTo = useDebouncedValue(priceTo)
   
   const [showAdvanced, setShowAdvanced] = React.useState(false)
 
@@ -62,24 +71,9 @@ export function CoursesPage() {
     handleSort, handleToggleColumn, handlePageChange, handlePageSizeChange,
   } = useTableState(COLUMNS)
 
-  React.useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(searchTerm), 500)
-    return () => clearTimeout(t)
-  }, [searchTerm])
-
-  React.useEffect(() => {
-    const t = setTimeout(() => setDebouncedPriceFrom(priceFrom), 500)
-    return () => clearTimeout(t)
-  }, [priceFrom])
-
-  React.useEffect(() => {
-    const t = setTimeout(() => setDebouncedPriceTo(priceTo), 500)
-    return () => clearTimeout(t)
-  }, [priceTo])
-
   // Fetch Category options
   const { data: categoriesData } = useQuery({
-    queryKey: ["categories-all"],
+    queryKey: CATEGORIES_KEY,
     queryFn: () => CategoryService.getAllCategories(),
   })
   const categories = categoriesData?.data || []
@@ -87,26 +81,27 @@ export function CoursesPage() {
   // Fetch Instructor options
   const { data: instructorsData } = useQuery({
     queryKey: ["instructors-all"],
-    queryFn: () => UserService.getAllUsers({ role: "INSTRUCTOR", size: 100 }),
+    queryFn: () => UserService.getAllUsers({ isInstructorVerified: true, size: 100 }),
   })
   const instructors = instructorsData?.data || []
   const { data, isLoading } = useQuery({
     queryKey: [
       "courses", page, pageSize, debouncedSearch, statusFilter,
-      categoryFilter, instructorFilter, ratingFilter, debouncedPriceFrom, debouncedPriceTo
+      categoryFilter, instructorFilter, ratingFilter, debouncedPriceFrom, debouncedPriceTo, sortConfig
     ],
     queryFn: () => {
       const isPublishStatus = ["WAITING_APPROVAL", "REJECTED"].includes(statusFilter)
       return AdminCourseService.getAllCourses_1({
         page, size: pageSize,
         query: debouncedSearch || undefined,
-        status: (statusFilter === "ALL" || isPublishStatus) ? undefined : (statusFilter as any),
-        publishStatus: isPublishStatus ? (statusFilter as any) : undefined,
+        status: (statusFilter === "ALL" || isPublishStatus) ? undefined : (statusFilter as CourseResponse["status"]),
+        publishStatus: isPublishStatus ? (statusFilter as CourseResponse["publishStatus"]) : undefined,
         categoryId: categoryFilter === "ALL" ? undefined : categoryFilter,
         instructorId: instructorFilter === "ALL" ? undefined : instructorFilter,
         rating: ratingFilter === "ALL" ? undefined : Number(ratingFilter),
         priceFrom: debouncedPriceFrom ? Number(debouncedPriceFrom) : undefined,
         priceTo: debouncedPriceTo ? Number(debouncedPriceTo) : undefined,
+        sort: sortParam(sortConfig),
       })
     },
   })
@@ -163,7 +158,8 @@ export function CoursesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-muted-foreground">Trạng thái</label>
-              <Select value={statusFilter} onValueChange={val => { setStatusFilter(val || "ALL"); handlePageChange(1) }}>
+              {/* items lets each trigger show a label, not the raw code or id */}
+              <Select items={STATUS_FILTER_LABELS} value={statusFilter} onValueChange={val => { setStatusFilter(val || "ALL"); handlePageChange(1) }}>
                 <SelectTrigger className="w-full bg-background">
                   <SelectValue placeholder="Tất cả trạng thái" />
                 </SelectTrigger>
@@ -180,13 +176,14 @@ export function CoursesPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-muted-foreground">Danh mục</label>
-              <Select value={categoryFilter} onValueChange={val => { setCategoryFilter(val || "ALL"); handlePageChange(1) }}>
+              <Select items={[{ value: "ALL", label: "Tất cả danh mục" }, ...categories.map((cat) => ({ value: cat.id || "", label: cat.name }))]}
+                value={categoryFilter} onValueChange={val => { setCategoryFilter(val || "ALL"); handlePageChange(1) }}>
                 <SelectTrigger className="w-full bg-background">
                   <SelectValue placeholder="Chọn danh mục" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">Tất cả danh mục</SelectItem>
-                  {categories.map((cat: any) => (
+                  {categories.map((cat) => (
                     <SelectItem key={cat.id} value={cat.id || ""}>
                       {cat.name}
                     </SelectItem>
@@ -197,13 +194,14 @@ export function CoursesPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-muted-foreground">Giảng viên</label>
-              <Select value={instructorFilter} onValueChange={val => { setInstructorFilter(val || "ALL"); handlePageChange(1) }}>
+              <Select items={[{ value: "ALL", label: "Tất cả giảng viên" }, ...instructors.map((ins) => ({ value: ins.userId || "", label: ins.name }))]}
+                value={instructorFilter} onValueChange={val => { setInstructorFilter(val || "ALL"); handlePageChange(1) }}>
                 <SelectTrigger className="w-full bg-background">
                   <SelectValue placeholder="Chọn giảng viên" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">Tất cả giảng viên</SelectItem>
-                  {instructors.map((ins: any) => (
+                  {instructors.map((ins) => (
                     <SelectItem key={ins.userId} value={ins.userId || ""}>
                       {ins.name}
                     </SelectItem>
@@ -214,7 +212,7 @@ export function CoursesPage() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-muted-foreground">Đánh giá</label>
-              <Select value={ratingFilter} onValueChange={val => { setRatingFilter(val || "ALL"); handlePageChange(1) }}>
+              <Select items={RATING_FILTER_LABELS} value={ratingFilter} onValueChange={val => { setRatingFilter(val || "ALL"); handlePageChange(1) }}>
                 <SelectTrigger className="w-full bg-background">
                   <SelectValue placeholder="Tất cả đánh giá" />
                 </SelectTrigger>

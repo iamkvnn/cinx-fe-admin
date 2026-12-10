@@ -5,18 +5,178 @@
 
 // ── Domain types ───────────────────────────────────────────────
 
-export interface UpdateVideoNoteRequest {
-  content: string;
-  videoTimestamp: number;
+export interface StudyReminderRequest {
+  enabled: boolean;
+  hour: number;
 }
 
-export interface VideoNoteDto {
-  id?: string;
+export interface StudyReminderResponse {
+  enabled?: boolean;
+  hour?: number;
+}
+
+export interface UpsertStudyPlanRequest {
+  source: "PATH" | "COURSES";
+  courseIds?: string[];
+  freeDays: number[];
+  minutesPerDay: number;
+}
+
+export interface Course {
+  courseId?: string;
+  title?: string;
+  thumbnailUrl?: string;
+  completedItems?: number;
+  totalItems?: number;
+}
+
+export interface Day {
+  date?: string;
+  free?: boolean;
+  dayOff?: boolean;
+  capacityMinutes?: number;
+  sessions?: Session[];
+}
+
+export interface Session {
+  courseId?: string;
+  courseTitle?: string;
+  lessonId?: string;
+  lessonTitle?: string;
+  sectionTitle?: string;
+  lessonType?: "VIDEO" | "ARTICLE" | "QUIZ" | "ASSIGNMENT" | "LAB";
+  minutes?: number;
+  status?: "DONE" | "PLANNED";
+}
+
+export interface StudyPlanResponse {
+  source?: "PATH" | "COURSES";
+  minutesPerDay?: number;
+  freeDays?: number[];
+  today?: string;
+  startDate?: string;
+  finishDate?: string;
+  baselineFinishDate?: string;
+  lateDays?: number;
+  missedDaysLastWeek?: number;
+  remainingLessons?: number;
+  remainingMinutes?: number;
+  pathTitle?: string;
+  courses?: Course[];
+  week?: Week;
+}
+
+export interface Week {
+  from?: string;
+  to?: string;
+  days?: Day[];
+}
+
+export interface StreakSeenRequest {
+  milestone?: number;
+  lost?: boolean;
+}
+
+export interface UserStreakResponse {
   userId?: string;
+  currentStreak?: number;
+  highestStreak?: number;
+  lastActivityDate?: string;
+  celebratedMilestone?: number;
+  lostStreak?: number;
+}
+
+export interface LearningPathItemRequest {
+  courseId: string;
+  lessonId: string;
+  orderIndex?: number;
+  phase?: string;
+  isSuggested?: boolean;
+}
+
+export interface LearningPathItemsUpdateRequest {
+  title?: string;
+  description?: string;
+  items: LearningPathItemRequest[];
+}
+
+export interface LearningPathItemResponse {
+  id?: string;
   courseId?: string;
   lessonId?: string;
+  orderIndex?: number;
+  phase?: string;
+  isSuggested?: boolean;
+  isCompleted?: boolean;
+  courseTitle?: string;
+  courseThumbnailUrl?: string;
+  lessonTitle?: string;
+  lessonType?: "VIDEO" | "ARTICLE" | "QUIZ" | "ASSIGNMENT" | "LAB";
+  durationMinutes?: number;
+  entitled?: boolean;
+}
+
+export interface LearningPathResponse {
+  id?: string;
+  userId?: string;
+  title?: string;
+  description?: string;
+  status?: "PENDING_PAYMENT" | "ACTIVE" | "COMPLETED" | "DROPPED";
+  currentProgress?: number;
+  totalItems?: number;
+  completedItems?: number;
+  createdAt?: string;
+  completedAt?: string;
+  droppedAt?: string;
+  items?: LearningPathItemResponse[];
+}
+
+export interface EquipOwlSkinsRequest {
+  palette?: string;
+  head?: string;
+  face?: string;
+  effect?: string;
+  hold?: string;
+}
+
+export interface Equipped {
+  palette?: string;
+  head?: string;
+  face?: string;
+  effect?: string;
+  hold?: string;
+}
+
+export interface Item {
+  code?: string;
+  slot?: "PALETTE" | "HEAD" | "FACE" | "EFFECT" | "HOLD";
+  unlockRule?: "FREE" | "STREAK" | "SEASON";
+  streakDays?: number;
+  seasonStartsOn?: string;
+  seasonEndsOn?: string;
+  seasonOpen?: boolean;
+  unlocked?: boolean;
+  unlockedAt?: string;
+}
+
+export interface OwlWardrobeResponse {
+  equipped?: Equipped;
+  items?: Item[];
+  highestStreak?: number;
+}
+
+export interface LessonNoteRequest {
+  content: string;
+  positionSeconds?: number;
+}
+
+export interface LessonNoteResponse {
+  id?: string;
+  courseId?: string;
+  lessonId?: string;
+  lessonTitle?: string;
   content?: string;
-  videoTimestamp?: number;
+  positionSeconds?: number;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -39,6 +199,835 @@ export interface DailyGoalResponse {
   isCompleted?: boolean;
 }
 
+export interface ReorderRequest {
+  ids: string[];
+}
+
+export interface CourseRef {
+  id?: string;
+  title?: string;
+}
+
+export interface FeaturedReviewResponse {
+  id?: string;
+  sortOrder?: number;
+  active?: boolean;
+  reviewId?: string;
+  rating?: number;
+  content?: string;
+  user?: Reviewer;
+  course?: CourseRef;
+}
+
+export interface Reviewer {
+  name?: string;
+  avatarUrl?: string;
+}
+
+export interface UpsertFeaturedPathRequest {
+  name: string;
+  roleTitle: string;
+  estimatedMonths: number;
+  hoursPerWeek: number;
+  active?: boolean;
+  courseIds: string[];
+  description?: string;
+  outcomes?: string[];
+}
+
+export interface FeaturedPathResponse {
+  id?: string;
+  name?: string;
+  roleTitle?: string;
+  estimatedMonths?: number;
+  hoursPerWeek?: number;
+  sortOrder?: number;
+  active?: boolean;
+  courses?: Course[];
+  description?: string;
+  outcomes?: string[];
+}
+
+export interface CategoryResponse {
+  id?: string;
+  name?: string;
+}
+
+export interface CourseImageResponse {
+  id?: string;
+  imageUrl?: string;
+}
+
+export interface CourseResponse {
+  id?: string;
+  title?: string;
+  description?: string;
+  category?: CategoryResponse;
+  instructor?: InstructorResponse;
+  images?: CourseImageResponse[];
+  price?: number;
+  discountedPrice?: number;
+  discountRate?: number;
+  rating?: number;
+  ratingCount?: number;
+  enrollmentCount?: number;
+  isInSubscription?: boolean;
+  duration?: number;
+  hasCertificate?: boolean;
+  certificateTitle?: string;
+  status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  publishStatus?: "WAITING_APPROVAL" | "PUBLISHED" | "REJECTED";
+  outcomes?: string[];
+  createdAt?: string;
+  updatedAt?: string;
+  publishedAt?: string;
+  submittedAt?: string;
+  archivedAt?: string;
+  promoVideoUrl?: string;
+  promoVideoDuration?: number;
+  aiAssisted?: boolean;
+}
+
+export interface FeaturedCourseResponse {
+  id?: string;
+  sortOrder?: number;
+  active?: boolean;
+  course?: CourseResponse;
+}
+
+export interface InstructorResponse {
+  id?: string;
+  name?: string;
+  email?: string;
+  gender?: "MALE" | "FEMALE";
+  avatarUrl?: string;
+  bio?: string;
+}
+
+export interface Option {
+  key: string;
+  text: string;
+}
+
+export interface UpsertDailyQuizRequest {
+  topic: string;
+  prompt: string;
+  codeSnippet?: string;
+  options: Option[];
+  answerKey: string;
+  explanation: string;
+  active?: boolean;
+}
+
+export interface DailyQuizResponse {
+  id?: string;
+  topic?: string;
+  prompt?: string;
+  codeSnippet?: string;
+  options?: Option[];
+  answerKey?: string;
+  explanation?: string;
+  active?: boolean;
+  sortOrder?: number;
+  day?: string;
+}
+
+export interface UpdateCourseRequest {
+  title?: string;
+  description?: string;
+  categoryId: string;
+  price: number;
+  discountedPrice?: number;
+  isInSubscription?: boolean;
+  duration?: number;
+  hasCertificate?: boolean;
+  certificateTitle?: string;
+  outcomes?: string[];
+  aiAssisted?: boolean;
+}
+
+export interface UpdateSectionRequest {
+  title: string;
+  description?: string;
+  duration?: number;
+}
+
+export interface SectionResponse {
+  id?: string;
+  title?: string;
+  description?: string;
+  duration?: number;
+  orderIndex?: number;
+}
+
+export interface UpdateLessonRequest {
+  title: string;
+  duration?: number;
+  isPreview?: boolean;
+  prerequisiteIds?: string[];
+}
+
+export interface LessonResponse {
+  id?: string;
+  title?: string;
+  duration?: number;
+  lessonType?: "VIDEO" | "ARTICLE" | "QUIZ" | "ASSIGNMENT" | "LAB";
+  orderIndex?: number;
+  isPreview?: boolean;
+  prerequisiteIds?: string[];
+  createdAt?: string;
+  updatedAt?: string;
+  videoDurationSeconds?: number;
+}
+
+export interface UpdateCoursePromoVideoRequest {
+  fileKey: string;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  duration: number;
+}
+
+export interface UpdateVideoLessonRequest {
+  fileKey: string;
+  fileName: string;
+  fileType: string;
+  fileSize?: number;
+  duration?: number;
+}
+
+export interface UpdateSubtitleTrackRequest {
+  displayName?: string;
+  fileKey?: string;
+  fileName?: string;
+  fileType?: string;
+  fileSize?: number;
+  isDefault?: boolean;
+}
+
+export interface SubtitleTrackResponse {
+  id?: string;
+  languageCode?: string;
+  displayName?: string;
+  fileUrl?: string;
+  fileKey?: string;
+  wordConfidenceFileKey?: string;
+  wordConfidenceFileUrl?: string;
+  fileName?: string;
+  fileType?: string;
+  fileSize?: number;
+  format?: "VTT" | "SRT";
+  source?: "MANUAL" | "AI_GENERATED" | "AI_TRANSLATED" | "AI_EDITED";
+  status?: "READY" | "PROCESSING" | "FAILED" | "REVIEW_REQUIRED";
+  isDefault?: boolean;
+  qualityReport?: Record<string, Record<string, unknown>>;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  editedCueShare?: number;
+}
+
+export interface UpdateSubtitleContentRequest {
+  content: string;
+  displayName?: string;
+}
+
+export interface UpdateVideoOptionRequest {
+  id?: string;
+  optionText: string;
+  isCorrect?: boolean;
+}
+
+export interface UpdateVideoQuestionRequest {
+  questionText: string;
+  timestampSeconds?: number;
+  options?: UpdateVideoOptionRequest[];
+}
+
+export interface VideoOptionResponse {
+  id?: string;
+  optionText?: string;
+  isCorrect?: boolean;
+}
+
+export interface VideoQuestionResponse {
+  id?: string;
+  questionText?: string;
+  questionType?: "SINGLE_CHOICE" | "MULTI_CHOICE";
+  timestampSeconds?: number;
+  options?: VideoOptionResponse[];
+}
+
+export interface UpdateQuizLessonRequest {
+  numberOfQuestionPerQuizSession?: number;
+  maxAttempt?: number;
+  duration?: number;
+  isReviewAllowed?: boolean;
+  isShowAnswersOnReview?: boolean;
+  shuffleQuestions?: boolean;
+  shuffleOptions?: boolean;
+  scoringMode?: "HIGHEST" | "LATEST" | "AVERAGE" | "FIRST";
+}
+
+export interface UpdateQuizOptionRequest {
+  id?: string;
+  optionText: string;
+  isCorrect: boolean;
+  optionOrder?: number;
+  matchText?: string;
+}
+
+export interface UpdateQuizQuestionRequest {
+  questionText: string;
+  scoringMethod: "ALL_OR_NOTHING" | "PARTIAL_CREDIT" | "NEGATIVE_MARK";
+  options?: UpdateQuizOptionRequest[];
+  referenceAnswer?: string;
+  explanation?: string;
+}
+
+export interface QuizOptionResponse {
+  id?: string;
+  optionText?: string;
+  isCorrect?: boolean;
+  optionOrder?: number;
+  matchText?: string;
+}
+
+export interface QuizQuestionResponse {
+  id?: string;
+  questionText?: string;
+  questionType?: "SINGLE_CHOICE" | "MULTI_CHOICE" | "SHORT_TEXT" | "ORDERING" | "MATCHING" | "ESSAY";
+  scoringMethod?: "ALL_OR_NOTHING" | "PARTIAL_CREDIT" | "NEGATIVE_MARK";
+  needSync?: boolean;
+  options?: QuizOptionResponse[];
+  referenceAnswer?: string;
+  explanation?: string;
+  aiAssisted?: boolean;
+}
+
+export interface LabDraftFileRequest {
+  path?: string;
+  role?: "EDITABLE" | "READ_ONLY" | "VISIBLE_TEST" | "HIDDEN_TEST" | "STACK";
+  solution?: string;
+  starter?: string;
+  starterEdited?: boolean;
+}
+
+export interface LabDraftLanguageRequest {
+  runtimeId?: string;
+  starterCode?: string;
+  starterEdited?: boolean;
+  solutionCode?: string;
+}
+
+export interface LabDraftPreviewPortRequest {
+  port?: number;
+  label?: string;
+}
+
+export interface LabDraftStepRequest {
+  id?: string;
+  title?: string;
+  body?: string;
+  checkScript?: string;
+  solveScript?: string;
+  hints?: string[];
+}
+
+export interface LabDraftTestCaseRequest {
+  id?: string;
+  name?: string;
+  input?: string;
+  expected?: string;
+  visible?: boolean;
+  weight?: number;
+  expectedLocked?: boolean;
+}
+
+export interface LabRecipeAppRequest {
+  command?: string;
+  dir?: string;
+  port?: number;
+}
+
+export interface LabRecipeFileRequest {
+  path?: string;
+  content?: string;
+  executable?: boolean;
+}
+
+export interface LabRecipeRequest {
+  packages?: string[];
+  services?: LabRecipeServiceRequest[];
+  files?: LabRecipeFileRequest[];
+  learnerScript?: string;
+  app?: LabRecipeAppRequest;
+}
+
+export interface LabRecipeServiceRequest {
+  id?: string;
+  learnerEditable?: boolean;
+  boot?: boolean;
+  learnerRestarts?: boolean;
+}
+
+export interface LabSignatureParamRequest {
+  name?: string;
+  type?: string;
+}
+
+export interface LabSignatureRequest {
+  functionName?: string;
+  params?: LabSignatureParamRequest[];
+  returnType?: string;
+}
+
+export interface SaveLabDraftRequest {
+  mode?: "FUNCTION" | "PROGRAM";
+  signature?: LabSignatureRequest;
+  statement?: string;
+  estimatedMinutes?: number;
+  passScore?: number;
+  timeLimitMs?: number;
+  memoryLimitMb?: number;
+  comparator?: "VALUE" | "EXACT" | "TOKENS" | "FLOAT";
+  maxSubmissions?: number;
+  referenceRuntimeId?: string;
+  languages?: LabDraftLanguageRequest[];
+  cases?: LabDraftTestCaseRequest[];
+  hints?: string[];
+  kind?: "CODE" | "PROJECT" | "ENVIRONMENT";
+  stackId?: string;
+  timeLimitSec?: number;
+  files?: LabDraftFileRequest[];
+  imageId?: string;
+  setupScript?: string;
+  sessionMinutes?: number;
+  previewPorts?: LabDraftPreviewPortRequest[];
+  workDir?: string;
+  steps?: LabDraftStepRequest[];
+  profile?: "STANDARD" | "ROOT";
+  recipe?: LabRecipeRequest;
+  tutorEnabled?: boolean;
+}
+
+export type LabAuthoringPayload = LabAuthoringResponse | LabProjectAuthoringResponse | LabEnvironmentAuthoringResponse;
+
+export interface LabAuthoringResponse {
+  draft?: LabDraftResponse;
+  validation?: LabCheckResponse;
+  releases?: LabReleaseResponse[];
+}
+
+export interface LabCheckFailure {
+  caseId?: string;
+  status?: "PASSED" | "WRONG_ANSWER" | "TIME_LIMIT" | "MEMORY_LIMIT" | "RUNTIME_ERROR" | "OUTPUT_LIMIT";
+  stdout?: string;
+}
+
+export interface LabCheckIssue {
+  code?: "NO_TESTS" | "NO_LANGUAGES" | "NO_REFERENCE_SOLUTION" | "REFERENCE_COMPILE_ERROR" | "REFERENCE_FAILED" | "NO_EDITABLE_FILE" | "SOLUTION_BUILD_ERROR" | "SOLUTION_FAILED" | "STARTER_PASSES" | "RUNNER_ERROR" | "SUPERSEDED" | "NO_STEPS" | "SETUP_FAILED" | "CHECK_PASSES_BEFORE" | "SOLVE_FAILED" | "CHECK_FAILS_AFTER";
+  runtimeId?: string;
+  caseId?: string;
+  caseStatus?: "PASSED" | "WRONG_ANSWER" | "TIME_LIMIT" | "MEMORY_LIMIT" | "RUNTIME_ERROR" | "OUTPUT_LIMIT";
+  detail?: string;
+}
+
+export interface LabCheckLanguage {
+  runtimeId?: string;
+  hasSolution?: boolean;
+  starter?: LabCheckResult;
+  solution?: LabCheckResult;
+}
+
+export interface LabCheckResponse {
+  id?: string;
+  contentHash?: string;
+  status?: "QUEUED" | "RUNNING" | "PASSED" | "FAILED";
+  issues?: LabCheckIssue[];
+  languages?: LabCheckLanguage[];
+  startedAt?: string;
+  finishedAt?: string;
+}
+
+export interface LabCheckResult {
+  passed?: number;
+  total?: number;
+  ok?: boolean;
+  slowestMs?: number;
+  compileOutput?: string;
+  failures?: LabCheckFailure[];
+}
+
+export interface LabDraftFile {
+  path?: string;
+  role?: "EDITABLE" | "READ_ONLY" | "VISIBLE_TEST" | "HIDDEN_TEST" | "STACK";
+  solution?: string;
+  starter?: string;
+  starterEdited?: boolean;
+}
+
+export interface LabDraftLanguage {
+  runtimeId?: string;
+  starterCode?: string;
+  starterEdited?: boolean;
+  solutionCode?: string;
+}
+
+export interface LabDraftResponse {
+  lessonId?: string;
+  kind?: "CODE" | "PROJECT" | "ENVIRONMENT";
+  grading?: "IO" | "TESTS" | "CHECKS";
+  mode?: "FUNCTION" | "PROGRAM";
+  signature?: LabSignatureResponse;
+  statement?: string;
+  estimatedMinutes?: number;
+  passScore?: number;
+  timeLimitMs?: number;
+  memoryLimitMb?: number;
+  comparator?: "VALUE" | "EXACT" | "TOKENS" | "FLOAT";
+  maxSubmissions?: number;
+  referenceRuntimeId?: string;
+  languages?: LabDraftLanguage[];
+  cases?: LabDraftTestCase[];
+  hints?: string[];
+  contentHash?: string;
+  updatedAt?: string;
+  tutorEnabled?: boolean;
+}
+
+export interface LabDraftTestCase {
+  id?: string;
+  name?: string;
+  input?: string;
+  expected?: string;
+  visible?: boolean;
+  weight?: number;
+  expectedLocked?: boolean;
+}
+
+export interface LabEnvironmentAuthoringResponse {
+  draft?: LabEnvironmentDraftResponse;
+  validation?: LabEnvironmentValidationResponse;
+  releases?: LabReleaseResponse[];
+  testSession?: LabSessionResponse;
+  rootAllowed?: boolean;
+  testMachineMinutesLeft?: number;
+}
+
+export interface LabEnvironmentCheckIssue {
+  code?: "NO_TESTS" | "NO_LANGUAGES" | "NO_REFERENCE_SOLUTION" | "REFERENCE_COMPILE_ERROR" | "REFERENCE_FAILED" | "NO_EDITABLE_FILE" | "SOLUTION_BUILD_ERROR" | "SOLUTION_FAILED" | "STARTER_PASSES" | "RUNNER_ERROR" | "SUPERSEDED" | "NO_STEPS" | "SETUP_FAILED" | "CHECK_PASSES_BEFORE" | "SOLVE_FAILED" | "CHECK_FAILS_AFTER";
+  stepId?: string;
+  detail?: string;
+}
+
+export interface LabEnvironmentCheckSetup {
+  ok?: boolean;
+  log?: string;
+  timeMs?: number;
+}
+
+export interface LabEnvironmentCheckStep {
+  stepId?: string;
+  before?: boolean;
+  beforeMessage?: string;
+  solveOk?: boolean;
+  solveLog?: string;
+  after?: boolean;
+  afterMessage?: string;
+}
+
+export interface LabEnvironmentDraftPreviewPort {
+  port?: number;
+  label?: string;
+}
+
+export interface LabEnvironmentDraftResponse {
+  kind?: "CODE" | "PROJECT" | "ENVIRONMENT";
+  imageId?: string;
+  statement?: string;
+  setupScript?: string;
+  profile?: "STANDARD" | "ROOT";
+  recipe?: LabRecipeResponse;
+  steps?: LabEnvironmentDraftStep[];
+  estimatedMinutes?: number;
+  sessionMinutes?: number;
+  previewPorts?: LabEnvironmentDraftPreviewPort[];
+  workDir?: string;
+  passScore?: number;
+  maxSubmissions?: number;
+  draftHash?: string;
+  tutorEnabled?: boolean;
+}
+
+export interface LabEnvironmentDraftStep {
+  id?: string;
+  title?: string;
+  body?: string;
+  checkScript?: string;
+  solveScript?: string;
+  hints?: string[];
+}
+
+export interface LabEnvironmentValidationResponse {
+  id?: string;
+  contentHash?: string;
+  status?: "QUEUED" | "RUNNING" | "PASSED" | "FAILED";
+  phase?: string;
+  setup?: LabEnvironmentCheckSetup;
+  steps?: LabEnvironmentCheckStep[];
+  issues?: LabEnvironmentCheckIssue[];
+  durationMs?: number;
+  startedAt?: string;
+  finishedAt?: string;
+}
+
+export interface LabProjectAuthoringResponse {
+  draft?: LabProjectDraftResponse;
+  validation?: LabProjectValidationResponse;
+  releases?: LabReleaseResponse[];
+}
+
+export interface LabProjectCheckIssue {
+  code?: "NO_TESTS" | "NO_LANGUAGES" | "NO_REFERENCE_SOLUTION" | "REFERENCE_COMPILE_ERROR" | "REFERENCE_FAILED" | "NO_EDITABLE_FILE" | "SOLUTION_BUILD_ERROR" | "SOLUTION_FAILED" | "STARTER_PASSES" | "RUNNER_ERROR" | "SUPERSEDED" | "NO_STEPS" | "SETUP_FAILED" | "CHECK_PASSES_BEFORE" | "SOLVE_FAILED" | "CHECK_FAILS_AFTER";
+  file?: string;
+  testId?: string;
+  detail?: string;
+}
+
+export interface LabProjectCheckTest {
+  id?: string;
+  file?: string;
+  name?: string;
+  hidden?: boolean;
+  solution?: "PASSED" | "FAILED" | "ERROR" | "SKIPPED" | "TIME_LIMIT";
+  starter?: "PASSED" | "FAILED" | "ERROR" | "SKIPPED" | "TIME_LIMIT";
+  message?: string;
+}
+
+export interface LabProjectDraftResponse {
+  kind?: "CODE" | "PROJECT" | "ENVIRONMENT";
+  stackId?: string;
+  statement?: string;
+  estimatedMinutes?: number;
+  passScore?: number;
+  maxSubmissions?: number;
+  timeLimitSec?: number;
+  memoryLimitMb?: number;
+  hints?: string[];
+  files?: LabDraftFile[];
+  draftHash?: string;
+  tutorEnabled?: boolean;
+}
+
+export interface LabProjectValidationResponse {
+  id?: string;
+  contentHash?: string;
+  status?: "QUEUED" | "RUNNING" | "PASSED" | "FAILED";
+  tests?: LabProjectCheckTest[];
+  solutionOutcome?: "OK" | "COMPILE_ERROR" | "BUILD_ERROR" | "TIME_LIMIT" | "SESSION_GONE" | "INTERNAL_ERROR";
+  starterOutcome?: "OK" | "COMPILE_ERROR" | "BUILD_ERROR" | "TIME_LIMIT" | "SESSION_GONE" | "INTERNAL_ERROR";
+  buildLog?: string;
+  issues?: LabProjectCheckIssue[];
+  durationMs?: number;
+  startedAt?: string;
+  finishedAt?: string;
+}
+
+export interface LabRecipeAppResponse {
+  command?: string;
+  dir?: string;
+  port?: number;
+}
+
+export interface LabRecipeFileResponse {
+  path?: string;
+  content?: string;
+  executable?: boolean;
+}
+
+export interface LabRecipeResponse {
+  packages?: string[];
+  services?: LabRecipeServiceResponse[];
+  files?: LabRecipeFileResponse[];
+  learnerScript?: string;
+  app?: LabRecipeAppResponse;
+}
+
+export interface LabRecipeServiceResponse {
+  id?: string;
+  learnerEditable?: boolean;
+  boot?: boolean;
+  learnerRestarts?: boolean;
+}
+
+export interface LabReleaseResponse {
+  id?: string;
+  version?: number;
+  contentHash?: string;
+  status?: "CANDIDATE" | "VALIDATED" | "REJECTED" | "PUBLISHED" | "RETIRED";
+  createdAt?: string;
+  publishedAt?: string;
+  learners?: number;
+  reviewStatus?: "NOT_REQUIRED" | "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+  reviewReason?: string;
+}
+
+export interface LabSessionResponse {
+  id?: string;
+  lessonId?: string;
+  status?: "QUEUED" | "STARTING" | "READY" | "ENDED" | "FAILED";
+  queuePosition?: number;
+  stage?: "PULLING" | "BOOTING" | "SETUP";
+  startedAt?: string;
+  expiresAt?: string;
+  idleMinutes?: number;
+  endedAt?: string;
+  endReason?: "STOPPED" | "EXPIRED" | "IDLE" | "FAILED" | "REPLACED";
+  minutesHeld?: number;
+  minutesUsed?: number;
+}
+
+export interface LabSignatureParam {
+  name?: string;
+  type?: string;
+}
+
+export interface LabSignatureResponse {
+  functionName?: string;
+  params?: LabSignatureParam[];
+  returnType?: string;
+}
+
+export interface AttachmentDto {
+  fileKey: string;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+}
+
+export interface UpdateAssignmentLessonRequest {
+  description?: string;
+  attachments?: AttachmentDto[];
+}
+
+export interface UpdateArticleLessonRequest {
+  fileKey: string;
+  fileName: string;
+  fileType: string;
+  fileSize?: number;
+}
+
+export interface UpdateCourseImageRequest {
+  fileKey: string;
+}
+
+export interface ReorderCourseImagesRequest {
+  imageIds: string[];
+}
+
+export interface CertificateConditionsRequest {
+  minCompletionPercent: number;
+  minQuizScore: number;
+  minAssignmentScore: number;
+  minLabScore?: number;
+  autoApprove: boolean;
+}
+
+export interface CertificateConditionsResponse {
+  courseId?: string;
+  minCompletionPercent?: number;
+  minQuizScore?: number;
+  minAssignmentScore?: number;
+  minLabScore?: number;
+  autoApprove?: boolean;
+  updatedAt?: string;
+}
+
+export interface Saved {
+  conditions?: CertificateConditionsResponse;
+  autoApproved?: number;
+}
+
+export interface UpdateCategoryRequest {
+  name: string;
+}
+
+export interface UpdateReviewRequest {
+  content: string;
+  rating: number;
+}
+
+export interface UpdateReviewReplyRequest {
+  content: string;
+}
+
+export interface UpdateQuestionRequest {
+  title: string;
+  content: string;
+}
+
+export interface QuestionDto {
+  id?: string;
+  courseId?: string;
+  lessonId?: string;
+  userId?: string;
+  user?: UserSummaryResponse;
+  title?: string;
+  content?: string;
+  upvoteCount?: number;
+  hasUpvoted?: boolean;
+  answersCount?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface UserSummaryResponse {
+  userId?: string;
+  name?: string;
+  email?: string;
+  role?: string;
+  avatarUrl?: string;
+}
+
+export interface UpdateAnswerRequest {
+  content: string;
+}
+
+export interface AnswerDto {
+  id?: string;
+  questionId?: string;
+  parentAnswerId?: string;
+  userId?: string;
+  user?: UserSummaryResponse;
+  content?: string;
+  isInstructorAnswer?: boolean;
+  upvoteCount?: number;
+  hasUpvoted?: boolean;
+  markedHelpfulByCurrentUser?: boolean;
+  depth?: number;
+  repliesCount?: number;
+  aiAssisted?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface RejectCertificateRequest {
+  reason?: string;
+}
+
+export interface CertificateChecks {
+  completionPercent?: number;
+  lessonsDone?: number;
+  lessonsTotal?: number;
+  minQuizScore?: number;
+  failingQuiz?: string;
+  minAssignmentScore?: number;
+  failingAssignment?: string;
+  minLabScore?: number;
+  failingLab?: string;
+  eligible?: boolean;
+}
+
 export interface CertificateRequestResponse {
   id?: string;
   userId?: string;
@@ -47,6 +1036,437 @@ export interface CertificateRequestResponse {
   certificateUrl?: string;
   requestedAt?: string;
   approvedAt?: string;
+  rejectionReason?: string;
+  rejectedAt?: string;
+  checks?: CertificateChecks;
+}
+
+export interface LabWorkspaceRequest {
+  runtimeId?: string;
+  source?: string;
+  files?: Record<string, string>;
+}
+
+export interface CriterionInput {
+  id?: string;
+  title: string;
+  description?: string;
+  maxPoints: number;
+}
+
+export interface SaveCriteriaRequest {
+  criteria: CriterionInput[];
+}
+
+export interface Criterion {
+  id?: string;
+  title?: string;
+  description?: string;
+  maxPoints?: number;
+  orderIndex?: number;
+}
+
+export interface AdjustmentInput {
+  points: number;
+  reason: string;
+}
+
+export interface CriterionScoreInput {
+  criterionId: string;
+  points: number;
+}
+
+export interface GradeSubmissionRequest {
+  criterionScores: CriterionScoreInput[];
+  adjustments: AdjustmentInput[];
+  total: number;
+  feedback?: string;
+  expectedVersion: number;
+  aiAssisted?: boolean;
+}
+
+export interface Adjustment {
+  id?: string;
+  points?: number;
+  reason?: string;
+}
+
+export interface Attachment {
+  id?: string;
+  fileName?: string;
+  fileType?: string;
+  fileSize?: number;
+  attachmentUrl?: string;
+  textReadable?: boolean;
+}
+
+export interface CriterionScore {
+  criterionId?: string;
+  points?: number;
+}
+
+export interface LineComment {
+  id?: string;
+  attachmentId?: string;
+  line?: number;
+  content?: string;
+  authorId?: string;
+  createdAt?: string;
+}
+
+export interface Submission {
+  id?: string;
+  userId?: string;
+  learnerName?: string;
+  learnerAvatarUrl?: string;
+  content?: string;
+  submissionTime?: string;
+  attempt?: number;
+  version?: number;
+  attachments?: Attachment[];
+  score?: number;
+  feedback?: string;
+  gradedAt?: string;
+  gradedBy?: string;
+  aiAssisted?: boolean;
+  criterionScores?: CriterionScore[];
+  adjustments?: Adjustment[];
+  comments?: LineComment[];
+}
+
+export interface ReviewNoteRequest {
+  target: "LESSON" | "DESCRIPTION" | "COVER" | "PRICING" | "OTHER";
+  lessonId?: string;
+  videoSecond?: number;
+  content: string;
+}
+
+export interface ReviewNoteResponse {
+  id?: string;
+  courseId?: string;
+  target?: "LESSON" | "DESCRIPTION" | "COVER" | "PRICING" | "OTHER";
+  lessonId?: string;
+  lessonTitle?: string;
+  sectionTitle?: string;
+  videoSecond?: number;
+  content?: string;
+  status?: "DRAFT" | "SENT" | "RESOLVED";
+  createdAt?: string;
+  sentAt?: string;
+}
+
+export interface UpdateCourseAccessPolicyRequest {
+  accessModel: "PURCHASE_ONLY" | "SUBSCRIPTION_ONLY" | "PURCHASE_OR_SUBSCRIPTION";
+  subscriptionFeatureKey?: string;
+  reason: string;
+}
+
+export interface CourseAccessPolicyResponse {
+  courseId?: string;
+  accessModel?: "PURCHASE_ONLY" | "SUBSCRIPTION_ONLY" | "PURCHASE_OR_SUBSCRIPTION";
+  subscriptionFeatureKey?: string;
+  effectiveFrom?: string;
+  changedBy?: string;
+  reason?: string;
+  version?: number;
+}
+
+export interface StudyPlanPreviewResponse {
+  finishDate?: string;
+  remainingMinutes?: number;
+  remainingLessons?: number;
+}
+
+export interface DayOffRequest {
+  date: string;
+}
+
+export interface DayOffResponse {
+  moved?: number;
+  plan?: StudyPlanResponse;
+}
+
+export interface ReviewAnswerRequest {
+  userAnswer?: string;
+  elapsedSeconds?: number;
+}
+
+export interface ReviewAnswerResponse {
+  correct?: boolean;
+  score?: number;
+  correctAnswer?: string;
+  explanation?: string;
+  box?: number;
+  nextDueOn?: string;
+  graduated?: boolean;
+}
+
+export interface LearningPathRequest {
+  title: string;
+  description?: string;
+  items: LearningPathItemRequest[];
+}
+
+export interface CreateRequest {
+  kind: "GRADE" | "QNA" | "REVIEW" | "CERT_REJECT";
+  content: string;
+}
+
+export interface Response {
+  id?: string;
+  kind?: "GRADE" | "QNA" | "REVIEW" | "CERT_REJECT";
+  content?: string;
+  createdAt?: string;
+}
+
+export interface TrackingVideoLessonRequest {
+  currentPosition: number;
+}
+
+export interface SubmitVideoQuestionRequest {
+  videoAssessmentId: string;
+  userAnswer: string;
+}
+
+export interface AddFeaturedItemRequest {
+  targetId: string;
+}
+
+export interface LearningActivityRequest {
+  courseId: string;
+  itemId?: string;
+  activeSeconds: number;
+}
+
+export interface CreateCourseRequest {
+  title: string;
+  description: string;
+  categoryId: string;
+  price: number;
+  discountedPrice?: number;
+  isInSubscription: boolean;
+  duration?: number;
+  hasCertificate: boolean;
+  certificateTitle?: string;
+}
+
+export interface CreateSectionRequest {
+  title: string;
+  description?: string;
+  duration?: number;
+  aiAssisted?: boolean;
+}
+
+export interface CreateLessonRequest {
+  title: string;
+  duration?: number;
+  lessonType: "VIDEO" | "ARTICLE" | "QUIZ" | "ASSIGNMENT" | "LAB";
+  isPreview: boolean;
+  prerequisiteIds?: string[];
+  aiAssisted?: boolean;
+}
+
+export interface CreateVideoLessonRequest {
+  fileKey: string;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  duration?: number;
+}
+
+export interface CreateSubtitleTrackRequest {
+  languageCode: string;
+  displayName: string;
+  fileKey: string;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  isDefault?: boolean;
+}
+
+export interface TranslateSubtitleJobRequest {
+  sourceSubtitleId?: string;
+  targetLanguageCodes: string[];
+}
+
+export interface SubtitleJobResponse {
+  id?: string;
+  jobType?: "GENERATE_DEFAULT" | "TRANSLATE";
+  status?: "QUEUED" | "PROCESSING" | "SUCCEEDED" | "FAILED";
+  sourceSubtitleId?: string;
+  outputSubtitleId?: string;
+  sourceLanguageCode?: string;
+  targetLanguageCode?: string;
+  displayName?: string;
+  expectedOutputFileKey?: string;
+  progressPercent?: number;
+  errorCode?: string;
+  errorMessage?: string;
+}
+
+export interface GenerateDefaultSubtitleJobRequest {
+  languageCode?: string;
+  displayName?: string;
+}
+
+export interface CreateVideoOptionRequest {
+  optionText: string;
+  isCorrect: boolean;
+}
+
+export interface CreateVideoQuestionRequest {
+  questionText: string;
+  questionType: "SINGLE_CHOICE" | "MULTI_CHOICE";
+  timestampSeconds: number;
+  options: CreateVideoOptionRequest[];
+}
+
+export interface CreateQuizLessonRequest {
+  numberOfQuestionPerQuizSession: number;
+  maxAttempt?: number;
+  duration?: number;
+  isReviewAllowed: boolean;
+  isShowAnswersOnReview: boolean;
+  shuffleQuestions: boolean;
+  shuffleOptions: boolean;
+  scoringMode: "HIGHEST" | "LATEST" | "AVERAGE" | "FIRST";
+  questions: CreateQuizQuestionRequest[];
+}
+
+export interface CreateQuizOptionRequest {
+  optionText: string;
+  isCorrect: boolean;
+  optionOrder?: number;
+  matchText?: string;
+}
+
+export interface CreateQuizQuestionRequest {
+  questionText: string;
+  questionType: "SINGLE_CHOICE" | "MULTI_CHOICE" | "SHORT_TEXT" | "ORDERING" | "MATCHING" | "ESSAY";
+  scoringMethod: "ALL_OR_NOTHING" | "PARTIAL_CREDIT" | "NEGATIVE_MARK";
+  options?: CreateQuizOptionRequest[];
+  referenceAnswer?: string;
+  explanation?: string;
+  aiAssisted?: boolean;
+}
+
+export interface SyncQuizRequest {
+  triggerRegrade: boolean;
+  changeReason: string;
+}
+
+export interface CreateLabRequest {
+  mode?: "FUNCTION" | "PROGRAM";
+  kind?: "CODE" | "PROJECT" | "ENVIRONMENT";
+  stackId?: string;
+  imageId?: string;
+}
+
+export interface PublishLabRequest {
+  contentHash?: string;
+}
+
+export interface LabCheckStartRequest {
+  contentHash?: string;
+}
+
+export interface CreateAssignmentLessonRequest {
+  description: string;
+  attachments?: AttachmentDto[];
+}
+
+export interface CreateArticleLessonRequest {
+  fileKey: string;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+}
+
+export interface CreateCourseImageRequest {
+  images: ImageDto[];
+}
+
+export interface ImageDto {
+  fileKey: string;
+}
+
+export interface InviteCourseInstructorRequest {
+  instructorId: string;
+  role: "OWNER" | "MANAGER" | "EDITOR";
+}
+
+export interface CourseInstructorMembershipResponse {
+  instructorId?: string;
+  role?: "OWNER" | "MANAGER" | "EDITOR";
+  status?: "PENDING" | "ACTIVE" | "DECLINED" | "REVOKED" | "SUSPENDED";
+  invitedBy?: string;
+  invitedAt?: string;
+  acceptedAt?: string;
+  revokedAt?: string;
+  primary?: boolean;
+  name?: string;
+  avatarUrl?: string;
+}
+
+export interface CreateCategoryRequest {
+  name: string;
+}
+
+export interface CreateReviewRequest {
+  courseId: string;
+  content: string;
+  rating: number;
+}
+
+export interface CreateReportReviewRequest {
+  reason: string;
+}
+
+export interface CreateReviewReplyRequest {
+  content: string;
+}
+
+export interface CreateReviewReactionRequest {
+  liked: boolean;
+}
+
+export interface CreateQuestionRequest {
+  courseId: string;
+  lessonId?: string;
+  title: string;
+  content: string;
+}
+
+export interface CreateQnAReportRequest {
+  reason: string;
+}
+
+export interface CreateAnswerRequest {
+  questionId: string;
+  parentAnswerId?: string;
+  content: string;
+  aiAssisted?: boolean;
+}
+
+export interface BatchAnswerRequest {
+  questionIds: string[];
+  content: string;
+  aiAssisted?: boolean;
+}
+
+export interface BatchResult {
+  results?: Result[];
+}
+
+export interface Result {
+  questionId?: string;
+  answerId?: string;
+  ok?: boolean;
+  error?: string;
+}
+
+export interface ApproveCertificatesRequest {
+  requestIds: string[];
 }
 
 export interface EssayQuestionScore {
@@ -88,18 +1508,111 @@ export interface SubmitQuizSessionRequest {
   answers?: ChooseQuizAnswerRequest[];
 }
 
-export interface TrackingVideoLessonRequest {
-  currentPosition: number;
+export interface LabAttemptRequest {
+  runtimeId?: string;
+  source?: string;
+  customInput?: string;
+  files?: Record<string, string>;
+  sessionId?: string;
 }
 
-export interface SubmitVideoQuestionRequest {
-  videoAssessmentId: string;
-  userAnswer: string;
+export interface LabAttemptCaseResult {
+  caseId?: string;
+  name?: string;
+  visible?: boolean;
+  status?: "PASSED" | "WRONG_ANSWER" | "TIME_LIMIT" | "MEMORY_LIMIT" | "RUNTIME_ERROR" | "OUTPUT_LIMIT";
+  timeMs?: number;
+  memoryKb?: number;
+  weight?: number;
+  input?: string;
+  expected?: string;
+  stdout?: string;
+  stderr?: string;
 }
 
-export interface CreateVideoNoteRequest {
-  content: string;
-  videoTimestamp: number;
+export type LabAttemptPayload = LabAttemptResponse | LabProjectAttemptResponse | LabEnvironmentAttemptResponse;
+
+export interface LabAttemptResponse {
+  id?: string;
+  lessonId?: string;
+  purpose?: "RUN" | "SUBMIT" | "EXPECTED" | "VALIDATE_STARTER" | "VALIDATE_SOLUTION" | "VALIDATE_ENVIRONMENT";
+  runtimeId?: string;
+  status?: "QUEUED" | "RUNNING" | "DONE" | "ERROR";
+  outcome?: "OK" | "COMPILE_ERROR" | "BUILD_ERROR" | "TIME_LIMIT" | "SESSION_GONE" | "INTERNAL_ERROR";
+  compileOutput?: string;
+  customInput?: string;
+  customOutput?: string;
+  cases?: LabAttemptCaseResult[];
+  score?: number;
+  passed?: boolean;
+  createdAt?: string;
+  finishedAt?: string;
+}
+
+export interface LabEnvironmentAttemptResponse {
+  id?: string;
+  lessonId?: string;
+  sessionId?: string;
+  purpose?: "RUN" | "SUBMIT" | "EXPECTED" | "VALIDATE_STARTER" | "VALIDATE_SOLUTION" | "VALIDATE_ENVIRONMENT";
+  status?: "QUEUED" | "RUNNING" | "DONE" | "ERROR";
+  outcome?: "OK" | "COMPILE_ERROR" | "BUILD_ERROR" | "TIME_LIMIT" | "SESSION_GONE" | "INTERNAL_ERROR";
+  steps?: LabEnvironmentStepResult[];
+  score?: number;
+  passed?: boolean;
+  durationMs?: number;
+  createdAt?: string;
+  finishedAt?: string;
+}
+
+export interface LabEnvironmentStepResult {
+  stepId?: string;
+  passed?: boolean;
+  message?: string;
+  timeMs?: number;
+}
+
+export interface LabProjectAttemptResponse {
+  id?: string;
+  lessonId?: string;
+  purpose?: "RUN" | "SUBMIT" | "EXPECTED" | "VALIDATE_STARTER" | "VALIDATE_SOLUTION" | "VALIDATE_ENVIRONMENT";
+  status?: "QUEUED" | "RUNNING" | "DONE" | "ERROR";
+  outcome?: "OK" | "COMPILE_ERROR" | "BUILD_ERROR" | "TIME_LIMIT" | "SESSION_GONE" | "INTERNAL_ERROR";
+  buildLog?: string;
+  tests?: LabProjectTestResult[];
+  passedTests?: number;
+  totalTests?: number;
+  score?: number;
+  passed?: boolean;
+  durationMs?: number;
+  createdAt?: string;
+  finishedAt?: string;
+}
+
+export interface LabProjectTestResult {
+  testId?: string;
+  file?: string;
+  name?: string;
+  status?: "PASSED" | "FAILED" | "ERROR" | "SKIPPED" | "TIME_LIMIT";
+  timeMs?: number;
+  message?: string;
+}
+
+export interface LabSessionTicketPreview {
+  port?: number;
+  label?: string;
+  url?: string;
+}
+
+export interface LabSessionTicketResponse {
+  socketUrl?: string;
+  previews?: LabSessionTicketPreview[];
+  previewUrl?: string;
+  expiresAt?: string;
+}
+
+export interface LabArchiveTicketResponse {
+  archiveUrl?: string;
+  expiresAt?: string;
 }
 
 export interface AttachmentRequest {
@@ -114,71 +1627,348 @@ export interface CreateAssignmentSubmissionRequest {
   attachments: AttachmentRequest[];
 }
 
-export interface LearningActivityRequest {
-  courseId: string;
-  itemId?: string;
-  activeSeconds: number;
+export interface LineCommentRequest {
+  attachmentId: string;
+  line: number;
+  content: string;
 }
 
-export interface LearningPathItemRequest {
-  courseId: string;
-  lessonId: string;
-  orderIndex?: number;
-  isSuggested?: boolean;
+export interface RejectLabReviewRequest {
+  reason: string;
 }
 
-export interface LearningPathRequest {
-  title: string;
-  description?: string;
-  items: LearningPathItemRequest[];
-}
-
-export interface LearningPathItemResponse {
-  id?: string;
+export interface LabReviewResponse {
+  releaseId?: string;
+  version?: number;
   courseId?: string;
+  courseTitle?: string;
   lessonId?: string;
-  orderIndex?: number;
-  isSuggested?: boolean;
-  isCompleted?: boolean;
+  lessonTitle?: string;
+  instructorId?: string;
+  instructorName?: string;
+  imageId?: string;
+  submittedAt?: string;
+  reviewStatus?: "NOT_REQUIRED" | "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+  reviewedAt?: string;
+  reviewerId?: string;
+  reviewReason?: string;
+  statement?: string;
+  setupScript?: string;
+  recipe?: LabRecipeResponse;
+  steps?: LabReviewStep[];
+  previousReleaseId?: string;
 }
 
-export interface LearningPathResponse {
+export interface LabReviewStep {
   id?: string;
-  userId?: string;
   title?: string;
-  description?: string;
-  status?: "PENDING_PAYMENT" | "ACTIVE" | "COMPLETED" | "DROPPED";
-  currentProgress?: number;
+  body?: string;
+  checkScript?: string;
+  solveScript?: string;
+}
+
+export interface RejectCourseRequest {
+  reason?: string;
+  noteIds?: string[];
+}
+
+export interface UpdateOwlSkinRequest {
+  active?: boolean;
+  seasonStartsOn?: string;
+  seasonEndsOn?: string;
+}
+
+export interface OwlSkinResponse {
+  code?: string;
+  slot?: "PALETTE" | "HEAD" | "FACE" | "EFFECT" | "HOLD";
+  unlockRule?: "FREE" | "STREAK" | "SEASON";
+  streakDays?: number;
+  seasonStartsOn?: string;
+  seasonEndsOn?: string;
+  name?: string;
+  active?: boolean;
+  sortOrder?: number;
+}
+
+export interface UpdateFeaturedItemRequest {
+  active: boolean;
+}
+
+export interface MoveSectionRequest {
+  previousSectionId?: string;
+  nextSectionId?: string;
+}
+
+export interface SectionPositionResponse {
+  sectionId?: string;
+  orderIndex?: number;
+}
+
+export interface MoveLessonRequest {
+  targetSectionId: string;
+  previousLessonId?: string;
+  nextLessonId?: string;
+}
+
+export interface LessonPositionResponse {
+  lessonId?: string;
+  sectionId?: string;
+  orderIndex?: number;
+}
+
+export interface UpdateCourseInstructorRequest {
+  role: "OWNER" | "MANAGER" | "EDITOR";
+}
+
+export interface PresignedUrlResponse {
+  fileKey?: string;
+  presignedUrl?: string;
+}
+
+export interface ReviewTodayResponse {
+  dueTotal?: number;
+  dailyCap?: number;
+  items?: Item[];
+}
+
+export interface Category {
+  id?: string;
+  name?: string;
+}
+
+export interface Certificate {
+  id?: string;
+  status?: "PENDING" | "APPROVED" | "REJECTED";
+  certificateUrl?: string;
+  requestedAt?: string;
+  approvedAt?: string;
+  rejectedAt?: string;
+  rejectionReason?: string;
+}
+
+export interface Instructor {
+  id?: string;
+  name?: string;
+}
+
+export interface MyCourseResponse {
+  courseId?: string;
+  title?: string;
+  thumbnailUrl?: string;
+  category?: Category;
+  instructor?: Instructor;
+  grantedAt?: string;
   totalItems?: number;
   completedItems?: number;
-  items?: LearningPathItemResponse[];
+  completed?: boolean;
+  passed?: boolean;
+  avgScore?: number;
+  lastActivityAt?: string;
+  next?: Next;
+  hasCertificate?: boolean;
+  certificate?: Certificate;
 }
 
-export interface UserStreakResponse {
+export interface Next {
+  lessonId?: string;
+  lessonTitle?: string;
+  lessonType?: "VIDEO" | "ARTICLE" | "QUIZ" | "ASSIGNMENT" | "LAB";
+  sectionPosition?: number;
+  lessonPosition?: number;
+  positionSeconds?: number;
+  remainingMinutes?: number;
+}
+
+export interface CourseRow {
+  courseId?: string;
+  title?: string;
+  thumbnailUrl?: string;
+  status?: string;
+  publishStatus?: string;
+  learners?: number;
+  newLearners?: number;
+  completionPercent?: number;
+  rating?: number;
+  waiting?: number;
+}
+
+export interface DayCount {
+  date?: string;
+  count?: number;
+}
+
+export interface OverviewResponse {
+  newLearners?: number;
+  newLearnersPrevious?: number;
+  totalLearners?: number;
+  rating?: number;
+  ratingPrevious?: number;
+  reviews?: number;
+  unrepliedReviews?: number;
+  waiting?: number;
+  overdue?: number;
+  newLearnersByDay?: DayCount[];
+  courses?: CourseRow[];
+}
+
+export interface CourseWork {
+  courseId?: string;
+  title?: string;
+  thumbnailUrl?: string;
+  waiting?: number;
+}
+
+export interface Group {
+  key?: string;
+  kind?: "GRADING" | "QUESTIONS" | "REVIEWS" | "CERTIFICATES" | "QUIZ_ESSAYS" | "COURSE_REJECTED";
+  courseId?: string;
+  courseTitle?: string;
+  targetId?: string;
+  title?: string;
+  count?: number;
+  upvotes?: number;
+  eligible?: number;
+  oldestAt?: string;
+  urgency?: "OVERDUE" | "DUE_SOON" | "NEW";
+  estimateMinutes?: number;
+  progressDone?: number;
+}
+
+export interface InboxResponse {
+  sources?: Sources;
+  courses?: CourseWork[];
+  groups?: Group[];
+  doneToday?: number;
+}
+
+export interface Sources {
+  grading?: "OK" | "FAILED";
+  questions?: "OK" | "FAILED";
+  reviews?: "OK" | "FAILED";
+  certificates?: "OK" | "FAILED";
+  quizEssays?: "OK" | "FAILED";
+  courseRejected?: "OK" | "FAILED";
+}
+
+export interface Summary {
+  waiting?: number;
+  overdue?: number;
+  pendingCertificates?: number;
+  courses?: number;
+}
+
+export interface InstructorCourseRow {
+  id?: string;
+  title?: string;
+  description?: string;
+  thumbnailUrl?: string;
+  categoryName?: string;
+  lifecycle?: "DRAFT" | "IN_REVIEW" | "NEEDS_FIX" | "LIVE" | "ARCHIVED";
+  hasPendingChanges?: boolean;
+  myRole?: "OWNER" | "MANAGER" | "EDITOR";
+  ownerId?: string;
+  ownerName?: string;
+  lessonCount?: number;
+  readyLessonCount?: number;
+  durationMinutes?: number;
+  publishedAt?: string;
+  submittedAt?: string;
+  archivedAt?: string;
+  updatedAt?: string;
+  lifecycleDate?: string;
+  learners?: number;
+  waiting?: number;
+  overdue?: number;
+  reviewNoteCount?: number;
+  rating?: number;
+  ratingCount?: number;
+}
+
+export interface PaginatedMetadata {
+  page?: number;
+  limit?: number;
+  totalElements?: number;
+  totalPages?: number;
+}
+
+export interface QuizSummary {
+  lessonId?: string;
+  title?: string;
+  position?: number;
+  questionCount?: number;
+  attempts?: number;
+  learnersAttempted?: number;
+  averageScore?: number;
+  passRate?: number;
+  pendingEssays?: number;
+}
+
+export interface Lesson {
+  lessonId?: string;
+  position?: number;
+  sectionTitle?: string;
+  title?: string;
+  type?: "VIDEO" | "ARTICLE" | "QUIZ" | "ASSIGNMENT" | "LAB";
+  completedCount?: number;
+  percent?: number;
+  questionCount?: number;
+}
+
+export interface LessonReachResponse {
+  learners?: number;
+  lessons?: Lesson[];
+}
+
+export interface Counts {
+  all?: number;
+  active?: number;
+  completed?: number;
+  inactive?: number;
+}
+
+export interface CourseLearnersResponse {
+  page?: PaginatedMetadata;
+  items?: Row[];
+  counts?: Counts;
+  newInLast30Days?: number;
+}
+
+export interface Row {
   userId?: string;
-  currentStreak?: number;
-  highestStreak?: number;
-  lastActivityDate?: string;
+  name?: string;
+  avatarUrl?: string;
+  joinedAt?: string;
+  progressPercent?: number;
+  completedItems?: number;
+  totalItems?: number;
+  avgScore?: number;
+  lastActivityAt?: string;
+  activeSeconds?: number;
+  certificate?: "NONE" | "PENDING" | "ISSUED" | "REJECTED";
+  certificateRequestId?: string;
 }
 
-export interface QuizSessionOptionResponse {
+export interface ActivityResponse {
   id?: string;
-  optionText?: string;
-  side?: string;
+  kind?: "GRADING" | "QUESTIONS" | "REVIEWS" | "CERTIFICATES" | "QUIZ_ESSAYS" | "COURSE_REJECTED";
+  action?: "GRADED" | "ANSWERED" | "ANSWERED_TOGETHER" | "REVIEW_REPLIED" | "CERTIFICATE_APPROVED" | "CERTIFICATE_REJECTED" | "CONDITIONS_CHANGED";
+  courseId?: string;
+  courseTitle?: string;
+  targetId?: string;
+  itemCount?: number;
+  summary?: string;
+  createdAt?: string;
 }
 
-export interface QuizSessionQuestionResponse {
+export interface FeaturedPathDetailResponse {
   id?: string;
-  quizSessionId?: string;
-  questionId?: string;
-  questionType?: "SINGLE_CHOICE" | "MULTI_CHOICE" | "SHORT_TEXT" | "ORDERING" | "MATCHING" | "ESSAY";
-  scoringMethod?: "ALL_OR_NOTHING" | "PARTIAL_CREDIT" | "NEGATIVE_MARK";
-  questionOrder?: number;
-  questionText?: string;
-  userAnswer?: string;
-  correctAnswer?: string;
-  score?: number;
-  options?: QuizSessionOptionResponse[];
+  name?: string;
+  roleTitle?: string;
+  estimatedMonths?: number;
+  hoursPerWeek?: number;
+  description?: string;
+  outcomes?: string[];
+  courses?: CourseResponse[];
 }
 
 export interface VideoLessonTrackingHistoryResponse {
@@ -193,13 +1983,6 @@ export interface InVideoAssessmentSubmissionResponse {
   videoAssessmentId?: string;
   userAnswer?: string;
   submissionTime?: string;
-}
-
-export interface QuizQuestionAnalyticsResponse {
-  questionId?: string;
-  totalAttempts?: number;
-  correctAttempts?: number;
-  accuracy?: number;
 }
 
 export interface CourseEngagementOverviewResponse {
@@ -227,30 +2010,15 @@ export interface CourseProgressResponse {
   completionTime?: string;
 }
 
+export interface CourseLocksResponse {
+  locks?: Record<string, string[]>;
+}
+
 export interface LearningItemProgressResponse {
   itemId?: string;
   isCompleted?: boolean;
   isPassed?: boolean;
   score?: number;
-}
-
-export interface AssignmentSubmissionAttachmentResponse {
-  id?: string;
-  fileName?: string;
-  fileType?: string;
-  fileSize?: number;
-  attachmentUrl?: string;
-}
-
-export interface AssignmentSubmissionResponse {
-  id?: string;
-  userId?: string;
-  submissionTime?: string;
-  assignmentId?: string;
-  content?: string;
-  score?: number;
-  feedback?: string;
-  attachments?: AssignmentSubmissionAttachmentResponse[];
 }
 
 export interface UserLearningSummaryResponse {
@@ -272,4 +2040,711 @@ export interface CoursesProgressSummaryResponse {
   completedStudentProgressCount?: number;
   completionRate?: number;
   courses?: CourseProgressSummaryResponse[];
+}
+
+export interface LearningActivitySummaryResponse {
+  totalSeconds?: number;
+  weekStart?: string;
+  days?: Day[];
+}
+
+export interface LastActivityResponse {
+  courseId?: string;
+  courseTitle?: string;
+  lessonId?: string;
+  lessonTitle?: string;
+  sectionTitle?: string;
+  lessonType?: "VIDEO" | "ARTICLE" | "QUIZ" | "ASSIGNMENT" | "LAB";
+  positionSeconds?: number;
+  remainingMinutes?: number;
+  lastActivityAt?: string;
+}
+
+export interface InstructorPublicResponse {
+  id?: string;
+  name?: string;
+  avatarUrl?: string;
+  bio?: string;
+  joinedAt?: string;
+  publishedCourseCount?: number;
+  enrollmentCount?: number;
+  ratingAverage?: number;
+  ratingCount?: number;
+  categories?: Category[];
+}
+
+export interface EnrollmentResponse {
+  id?: string;
+  courseId?: string;
+  sourceOrderId?: string;
+  grantedAt?: string;
+}
+
+export interface UserEnrollmentSummaryResponse {
+  enrolledCourseCount?: number;
+}
+
+export interface Rejection {
+  reason?: string;
+  notes?: ReviewNoteResponse[];
+}
+
+export interface RejectCourseResponse {
+  courseId?: string;
+  reason?: string;
+  rejectedAt?: string;
+}
+
+export interface CourseReadiness {
+  ready?: boolean;
+  totalLessons?: number;
+  readyLessons?: number;
+  problems?: Problem[];
+}
+
+export interface Problem {
+  code?: "DESCRIPTION_MISSING" | "COVER_MISSING" | "PRICE_INVALID" | "NO_LESSON" | "LESSON_EMPTY";
+  lessonId?: string;
+  lessonTitle?: string;
+  lessonType?: "VIDEO" | "ARTICLE" | "QUIZ" | "ASSIGNMENT" | "LAB";
+}
+
+export interface CourseCurriculumResponse {
+  courseId?: string;
+  sections?: CurriculumSectionResponse[];
+}
+
+export interface CurriculumSectionResponse {
+  id?: string;
+  title?: string;
+  description?: string;
+  duration?: number;
+  orderIndex?: number;
+  lessons?: LessonResponse[];
+}
+
+export interface DraftChanges {
+  hasLiveVersion?: boolean;
+  course?: FieldChange[];
+  sections?: SectionChanges;
+  lessons?: LessonChanges;
+}
+
+export interface FieldChange {
+  field?: string;
+  before?: Record<string, unknown>;
+  after?: Record<string, unknown>;
+}
+
+export interface LessonChange {
+  lessonId?: string;
+  title?: string;
+  sectionTitle?: string;
+  changes?: ("TITLE" | "DURATION" | "PREVIEW" | "PREREQUISITES" | "MOVED" | "REORDERED")[];
+}
+
+export interface LessonChanges {
+  added?: LessonRef[];
+  removed?: LessonRef[];
+  changed?: LessonChange[];
+}
+
+export interface LessonRef {
+  lessonId?: string;
+  title?: string;
+  sectionTitle?: string;
+  type?: "VIDEO" | "ARTICLE" | "QUIZ" | "ASSIGNMENT" | "LAB";
+}
+
+export interface SectionChange {
+  sectionId?: string;
+  before?: string;
+  after?: string;
+}
+
+export interface SectionChanges {
+  added?: SectionRef[];
+  removed?: SectionRef[];
+  renamed?: SectionChange[];
+  moved?: SectionRef[];
+}
+
+export interface SectionRef {
+  sectionId?: string;
+  title?: string;
+}
+
+export interface VideoLessonResponse {
+  videoUrl?: string;
+  fileName?: string;
+  fileType?: string;
+  fileSize?: number;
+  duration?: number;
+  status?: string;
+  hasQuestions?: boolean;
+  questionCount?: number;
+  hasSubtitles?: boolean;
+  subtitleCount?: number;
+  subtitles?: SubtitleTrackResponse[];
+}
+
+export interface SubtitleWordConfidenceItem {
+  word?: string;
+  start?: number;
+  end?: number;
+  probability?: number;
+}
+
+export interface SubtitleWordConfidenceResponse {
+  subtitleId?: string;
+  words?: SubtitleWordConfidenceItem[];
+}
+
+export interface SubtitleContentResponse {
+  subtitleId?: string;
+  content?: string;
+}
+
+export interface QuizLessonResponse {
+  lessonId?: string;
+  numberOfQuestionPerQuizSession?: number;
+  maxAttempt?: number;
+  duration?: number;
+  isReviewAllowed?: boolean;
+  isShowAnswersOnReview?: boolean;
+  shuffleQuestions?: boolean;
+  shuffleOptions?: boolean;
+  scoringMode?: "HIGHEST" | "LATEST" | "AVERAGE" | "FIRST";
+  hasPendingSync?: boolean;
+  questions?: QuizQuestionResponse[];
+}
+
+export type LabValidationPayload = LabCheckResponse | LabProjectValidationResponse | LabEnvironmentValidationResponse;
+
+export interface AssignmentAttachmentResponse {
+  id?: string;
+  fileName?: string;
+  fileType?: string;
+  fileSize?: number;
+  attachmentUrl?: string;
+}
+
+export interface AssignmentLessonResponse {
+  description?: string;
+  attachments?: AssignmentAttachmentResponse[];
+}
+
+export interface ArticleLessonResponse {
+  articleUrl?: string;
+  fileName?: string;
+  fileType?: string;
+  fileSize?: number;
+}
+
+export interface LearnerSummaryResponse {
+  userId?: string;
+  name?: string;
+  avatarUrl?: string;
+}
+
+export interface InstructorLookupResponse {
+  instructorId?: string;
+  name?: string;
+  avatarUrl?: string;
+}
+
+export interface PublicStatsResponse {
+  learnerCount?: number;
+  instructorCount?: number;
+  courseCount?: number;
+}
+
+export interface InstructorCourseStatisticsOverviewResponse {
+  createdCoursesInRange?: number;
+  createdCoursesByTime?: StatisticsByTimeResponse[];
+  currentCourseCount?: number;
+  currentPublishedCourseCount?: number;
+  averageRating?: number;
+  currentEnrollmentSnapshot?: number;
+}
+
+export interface StatisticsByTimeResponse {
+  label?: string;
+  value?: number;
+}
+
+export interface TemplateResponse {
+  id?: string;
+  kind?: "CODE" | "PROJECT" | "ENVIRONMENT";
+  title?: string;
+  summary?: string;
+  stack?: string;
+  count?: number;
+  minutes?: number;
+}
+
+export interface LabStackResponse {
+  id?: string;
+  label?: string;
+  testFramework?: string;
+  libraries?: string[];
+  preview?: string;
+  timeLimitSec?: number;
+  memoryLimitMb?: number;
+  template?: LabDraftFile[];
+}
+
+export interface LabRuntimeResponse {
+  id?: string;
+  label?: string;
+  language?: string;
+  fileName?: string;
+  programFileName?: string;
+  timeFactor?: number;
+  functionMode?: boolean;
+}
+
+export interface LabEnvironmentCatalogResponse {
+  images?: LabEnvironmentImageResponse[];
+  recipe?: LabRecipeCatalog;
+}
+
+export interface LabEnvironmentImageResponse {
+  id?: string;
+  label?: string;
+  tools?: string[];
+  egress?: string[];
+  cpus?: number;
+  memoryMb?: number;
+  diskMb?: number;
+}
+
+export interface LabRecipeCatalog {
+  packages?: string[];
+  services?: LabRecipeCatalogService[];
+  limits?: LabRecipeCatalogLimits;
+  packageInfo?: LabRecipeCatalogPackage[];
+}
+
+export interface LabRecipeCatalogLimits {
+  maxPackages?: number;
+  maxFiles?: number;
+  maxFileBytes?: number;
+  maxLearnerScriptBytes?: number;
+  maxAppCommandChars?: number;
+}
+
+export interface LabRecipeCatalogPackage {
+  name?: string;
+  category?: string;
+  description?: string;
+  preinstalled?: string[];
+}
+
+export interface LabRecipeCatalogService {
+  id?: string;
+  label?: string;
+  description?: string;
+  images?: string[];
+  editable?: string[];
+  ports?: number[];
+  test?: string;
+}
+
+export interface InvitationResponse {
+  courseId?: string;
+  courseTitle?: string;
+  thumbnailUrl?: string;
+  role?: "OWNER" | "MANAGER" | "EDITOR";
+  invitedAt?: string;
+  invitedBy?: Inviter;
+}
+
+export interface Inviter {
+  id?: string;
+  name?: string;
+  avatarUrl?: string;
+}
+
+export interface CategorySummaryResponse {
+  id?: string;
+  name?: string;
+  courseCount?: number;
+}
+
+export interface AdminCourseStatisticsOverviewResponse {
+  createdCoursesInRange?: number;
+  createdCoursesByStatus?: Record<string, number>;
+  createdCoursesByTime?: StatisticsByTimeResponse[];
+  currentCoursesByStatus?: Record<string, number>;
+  currentPublishedCount?: number;
+}
+
+export interface InstructorCourseSummaryResponse {
+  courseCount?: number;
+  publishedCourseCount?: number;
+  averageRating?: number;
+}
+
+export interface ReviewReactionResponse {
+  id?: string;
+  userId?: string;
+  user?: UserSummaryResponse;
+  reviewId?: string;
+  liked?: boolean;
+}
+
+export interface ReviewReplyDto {
+  id?: string;
+  reviewId?: string;
+  instructorId?: string;
+  instructor?: UserSummaryResponse;
+  content?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ReviewResponse {
+  id?: string;
+  userId?: string;
+  user?: UserSummaryResponse;
+  courseId?: string;
+  content?: string;
+  rating?: number;
+  reply?: ReviewReplyDto;
+  reactions?: ReviewReactionResponse[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ReviewStatisticsResponse {
+  reviewCount?: number;
+  averageRating?: number;
+  ratingDistribution?: Record<string, number>;
+  replyRate?: number;
+}
+
+export interface AdminReportResponse {
+  id?: string;
+  reporterId?: string;
+  reporter?: UserSummaryResponse;
+  type?: "REVIEW" | "QUESTION" | "ANSWER";
+  reason?: string;
+  reportedContent?: ReportedContentResponse;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ReportedContentResponse {
+  id?: string;
+  type?: "REVIEW" | "QUESTION" | "ANSWER";
+  ownerId?: string;
+  owner?: UserSummaryResponse;
+  courseId?: string;
+  lessonId?: string;
+  questionId?: string;
+  title?: string;
+  content?: string;
+  rating?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ReportStatisticsOverviewResponse {
+  reportsInRange?: number;
+  reportsByType?: Record<string, number>;
+  reportsByTime?: StatisticsByTimeResponse[];
+  topReportedRefs?: TopReportedRefResponse[];
+}
+
+export interface TopReportedRefResponse {
+  refId?: string;
+  type?: "REVIEW" | "QUESTION" | "ANSWER";
+  reportCount?: number;
+}
+
+export interface CourseQnAStatisticsResponse {
+  questionsInRange?: number;
+  answersInRange?: number;
+  unansweredQuestionCount?: number;
+  instructorAnswerRate?: number;
+  questionsByTime?: StatisticsByTimeResponse[];
+}
+
+export interface Question {
+  id?: string;
+  courseId?: string;
+  lessonId?: string;
+  lessonTitle?: string;
+  userId?: string;
+  learnerName?: string;
+  learnerAvatarUrl?: string;
+  title?: string;
+  content?: string;
+  upvoteCount?: number;
+  createdAt?: string;
+  answered?: boolean;
+}
+
+export interface PastAnswer {
+  answerId?: string;
+  questionId?: string;
+  questionTitle?: string;
+  content?: string;
+  createdAt?: string;
+  helpfulCount?: number;
+}
+
+export interface QuizSessionOptionResponse {
+  id?: string;
+  optionText?: string;
+  side?: string;
+}
+
+export interface QuizSessionQuestionResponse {
+  id?: string;
+  quizSessionId?: string;
+  questionId?: string;
+  questionType?: "SINGLE_CHOICE" | "MULTI_CHOICE" | "SHORT_TEXT" | "ORDERING" | "MATCHING" | "ESSAY";
+  scoringMethod?: "ALL_OR_NOTHING" | "PARTIAL_CREDIT" | "NEGATIVE_MARK";
+  questionOrder?: number;
+  questionText?: string;
+  userAnswer?: string;
+  correctAnswer?: string;
+  score?: number;
+  options?: QuizSessionOptionResponse[];
+  explanation?: string;
+  aiAssisted?: boolean;
+}
+
+export interface LabEnvironmentViewPreviewPort {
+  port?: number;
+  label?: string;
+}
+
+export interface LabEnvironmentViewResponse {
+  lessonId?: string;
+  releaseId?: string;
+  kind?: "CODE" | "PROJECT" | "ENVIRONMENT";
+  statement?: string;
+  image?: LabEnvironmentImageResponse;
+  steps?: LabEnvironmentViewStep[];
+  estimatedMinutes?: number;
+  sessionMinutes?: number;
+  idleMinutes?: number;
+  previewPorts?: LabEnvironmentViewPreviewPort[];
+  workDir?: string;
+  passScore?: number;
+  maxSubmissions?: number;
+  submissionsUsed?: number;
+  bestScore?: number;
+  passed?: boolean;
+  minutesLeftThisMonth?: number;
+  session?: LabSessionResponse;
+  services?: LabEnvironmentViewService[];
+  sudo?: boolean;
+  tutorEnabled?: boolean;
+}
+
+export interface LabEnvironmentViewService {
+  id?: string;
+  label?: string;
+}
+
+export interface LabEnvironmentViewStep {
+  id?: string;
+  title?: string;
+  body?: string;
+  hints?: string[];
+}
+
+export interface LabLearnerLanguage {
+  runtimeId?: string;
+  label?: string;
+  fileName?: string;
+  starterCode?: string;
+}
+
+export type LabLearnerPayload = LabLearnerResponse | LabProjectViewResponse | LabEnvironmentViewResponse;
+
+export interface LabLearnerResponse {
+  lessonId?: string;
+  releaseId?: string;
+  statement?: string;
+  mode?: "FUNCTION" | "PROGRAM";
+  signature?: LabSignatureResponse;
+  estimatedMinutes?: number;
+  passScore?: number;
+  timeLimitMs?: number;
+  memoryLimitMb?: number;
+  comparator?: "VALUE" | "EXACT" | "TOKENS" | "FLOAT";
+  languages?: LabLearnerLanguage[];
+  visibleCases?: LabVisibleCase[];
+  hiddenCaseCount?: number;
+  hints?: string[];
+  maxSubmissions?: number;
+  submissionsUsed?: number;
+  bestScore?: number;
+  passed?: boolean;
+  workspace?: Record<string, string>;
+  lastRuntimeId?: string;
+  runsLeftThisMonth?: number;
+  tutorEnabled?: boolean;
+}
+
+export interface LabProjectFile {
+  path?: string;
+  role?: "EDITABLE" | "READ_ONLY" | "VISIBLE_TEST" | "HIDDEN_TEST" | "STACK";
+  content?: string;
+}
+
+export interface LabProjectOwnFiles {
+  maxCount?: number;
+  maxTotalKb?: number;
+}
+
+export interface LabProjectStack {
+  id?: string;
+  label?: string;
+  testFramework?: string;
+  preview?: string;
+  libraries?: string[];
+}
+
+export interface LabProjectTestRef {
+  id?: string;
+  file?: string;
+  name?: string;
+}
+
+export interface LabProjectViewResponse {
+  lessonId?: string;
+  releaseId?: string;
+  kind?: "CODE" | "PROJECT" | "ENVIRONMENT";
+  statement?: string;
+  stack?: LabProjectStack;
+  estimatedMinutes?: number;
+  passScore?: number;
+  timeLimitSec?: number;
+  memoryLimitMb?: number;
+  files?: LabProjectFile[];
+  visibleTests?: LabProjectTestRef[];
+  hiddenTestCount?: number;
+  hints?: string[];
+  maxSubmissions?: number;
+  submissionsUsed?: number;
+  bestScore?: number;
+  passed?: boolean;
+  workspace?: Record<string, string>;
+  runsLeftThisMonth?: number;
+  ownFiles?: LabProjectOwnFiles;
+  tutorEnabled?: boolean;
+}
+
+export interface LabVisibleCase {
+  id?: string;
+  name?: string;
+  input?: string;
+  expected?: string;
+}
+
+export interface LabTutorContextAttempt {
+  id?: string;
+  purpose?: "RUN" | "SUBMIT" | "EXPECTED" | "VALIDATE_STARTER" | "VALIDATE_SOLUTION" | "VALIDATE_ENVIRONMENT";
+  score?: number;
+  passed?: boolean;
+  log?: string;
+  failures?: LabTutorContextFailure[];
+  createdAt?: string;
+}
+
+export interface LabTutorContextFailure {
+  name?: string;
+  status?: string;
+  message?: string;
+}
+
+export interface LabTutorContextResponse {
+  lessonId?: string;
+  courseId?: string;
+  lessonTitle?: string;
+  kind?: "CODE" | "PROJECT" | "ENVIRONMENT";
+  statement?: string;
+  items?: string[];
+  latest?: LabTutorContextAttempt;
+}
+
+export type LabAttemptSummaryPayload = LabAttemptSummaryResponse | LabProjectAttemptSummaryResponse | LabEnvironmentAttemptSummaryResponse;
+
+export interface LabAttemptSummaryResponse {
+  id?: string;
+  purpose?: "RUN" | "SUBMIT" | "EXPECTED" | "VALIDATE_STARTER" | "VALIDATE_SOLUTION" | "VALIDATE_ENVIRONMENT";
+  runtimeId?: string;
+  status?: "QUEUED" | "RUNNING" | "DONE" | "ERROR";
+  score?: number;
+  passed?: boolean;
+  passedCases?: number;
+  totalCases?: number;
+  createdAt?: string;
+}
+
+export interface LabEnvironmentAttemptSummaryResponse {
+  id?: string;
+  status?: "QUEUED" | "RUNNING" | "DONE" | "ERROR";
+  score?: number;
+  passed?: boolean;
+  passedSteps?: number;
+  totalSteps?: number;
+  createdAt?: string;
+}
+
+export interface LabProjectAttemptSummaryResponse {
+  id?: string;
+  purpose?: "RUN" | "SUBMIT" | "EXPECTED" | "VALIDATE_STARTER" | "VALIDATE_SOLUTION" | "VALIDATE_ENVIRONMENT";
+  status?: "QUEUED" | "RUNNING" | "DONE" | "ERROR";
+  score?: number;
+  passed?: boolean;
+  passedTests?: number;
+  totalTests?: number;
+  createdAt?: string;
+}
+
+export interface QuizQuestionAnalyticsResponse {
+  questionId?: string;
+  totalAttempts?: number;
+  correctAttempts?: number;
+  accuracy?: number;
+}
+
+export interface AssignmentGradingResponse {
+  lessonId?: string;
+  courseId?: string;
+  title?: string;
+  description?: string;
+  criteria?: Criterion[];
+  submissions?: Submission[];
+}
+
+export interface AssignmentSubmissionAttachmentResponse {
+  id?: string;
+  fileName?: string;
+  fileType?: string;
+  fileSize?: number;
+  attachmentUrl?: string;
+}
+
+export interface AssignmentSubmissionResponse {
+  id?: string;
+  userId?: string;
+  submissionTime?: string;
+  assignmentId?: string;
+  content?: string;
+  score?: number;
+  feedback?: string;
+  attachments?: AssignmentSubmissionAttachmentResponse[];
+  aiAssisted?: boolean;
+}
+
+export interface AttachmentText {
+  content?: string;
 }

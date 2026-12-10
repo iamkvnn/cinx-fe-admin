@@ -1,0 +1,8 @@
+# Production container for the admin dashboard; host nginx proxies admin.<domain> to 127.0.0.1:5173.
+services:
+  fe-admin:
+    container_name: cinx-fe-admin
+    image: ${IMAGE_PREFIX}cinx-fe-admin:${TAG}
+    ports:
+      - "127.0.0.1:5173:80"
+    restart: unless-stopped
