@@ -1,14 +1,14 @@
 # Stage 1: Build stage
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
 
 # Set working directory
 WORKDIR /app
 
-# Install pnpm
-RUN npm install -g pnpm
+# Same major pnpm and Node as CI
+RUN npm install -g pnpm@10
 
-# Copy package.json and lockfile
-COPY package.json pnpm-lock.yaml ./
+# Copy package.json, lockfile and the workspace file that carries allowBuilds
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile

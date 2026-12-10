@@ -1,2 +1,3 @@
+# msw's postinstall copies its service worker for dev mocking; the production build does not need it
 allowBuilds:
-  msw: set this to true or false
+  msw: false
