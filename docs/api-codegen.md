@@ -52,7 +52,6 @@ says so in its header.
 |---|---|
 | `src/features/vouchers/api/vouchers.ts` | commerce's spec was not reachable; the generated `VoucherService` in `enrollmentService.ts` is stale (it uses `{id}`, the API is keyed by code) |
 | `src/features/dashboard/api/reporting.ts` | reporting was not in the generated set |
-| `src/features/analytics/api.ts` | reporting experiments and funnels |
 | `src/features/featured/api.ts`, `src/features/owl-skins/api.ts` | the learning admin endpoints of featured content, daily quiz and owl skins |
 | `src/features/courses/api/reviewNotes.ts` | review notes and the reject call that carries them |
 | `src/features/lab-reviews/api.ts` | the admin review of root-machine labs is not in the generated learning client yet |

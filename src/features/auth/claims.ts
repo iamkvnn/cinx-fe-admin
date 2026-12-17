@@ -15,20 +15,7 @@ export type AccessClaims = {
 
 /** Roles that may open the admin (contracts/security/cinx-authorization.yaml); each API still checks its own permission. */
 export const OPERATOR_ROLES: Record<string, string> = {
-  BREAK_GLASS_ADMIN: 'Quản trị khẩn cấp',
-  PLATFORM_ADMIN: 'Quản trị nền tảng',
-  IDENTITY_ADMIN: 'Quản trị tài khoản',
-  INSTRUCTOR_OPERATIONS: 'Vận hành giảng viên',
-  CONTENT_REVIEWER: 'Kiểm duyệt nội dung',
-  CATALOG_MANAGER: 'Quản lý danh mục',
-  COMMUNITY_MODERATOR: 'Điều phối cộng đồng',
-  POLICY_MANAGER: 'Quản lý chính sách',
-  PROMOTION_MANAGER: 'Quản lý khuyến mãi',
-  SUPPORT_AGENT: 'Hỗ trợ',
-  FINANCE_OPERATOR: 'Vận hành tài chính',
-  REPORT_ANALYST: 'Phân tích báo cáo',
-  NOTIFICATION_OPERATOR: 'Vận hành thông báo',
-  AI_OPERATOR: 'Vận hành AI',
+  PLATFORM_ADMIN: 'Quản trị viên',
 }
 
 export function decodeAccessToken(token: string | undefined): AccessClaims | undefined {
