@@ -51,8 +51,6 @@ means a client inside the feature folder. Paths are `/api/v1/...` through the ga
 | `/featured` | `featured` | `learning.featured.manage.any`; writes add MFA | hand-written `FeaturedApi`: `learning/admin/featured/{paths,courses,reviews}` and `.../order`; `GET courses` and `GET community/reviews` for the pickers |
 | `/daily-quiz` | `daily-quiz` (client in `featured/api.ts`) | `learning.featured.manage.any`; writes add MFA | hand-written `DailyQuizApi`: `learning/admin/daily-quiz`, `.../today`, `.../order` |
 | `/owl-skins` | `owl-skins` | `learning.featured.manage.any`; writes add MFA | hand-written `OwlSkinsApi`: `GET` and `PATCH learning/admin/owl-skins[/{code}]` |
-| `/experiments` | `analytics` | `reporting.dashboard.read` or `reporting.experiment.manage.any`, + MFA; create, start and stop need `reporting.experiment.manage.any` | hand-written `AnalyticsApi`: `reporting/experiments`, `.../{key}/start`, `.../stop`, `.../results`, `reporting/events/catalog` |
-| `/funnels` | `analytics` | `reporting.dashboard.read` + MFA | hand-written `AnalyticsApi.funnel`: `GET reporting/funnels`; `reporting/events/catalog` |
 
 Where to confirm a permission: the controller named by the path (`rg "PERM_" cinx/<service>`), and the role that
 holds it in `cinx-authorization.yaml`.

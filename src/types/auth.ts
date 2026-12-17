@@ -5,11 +5,6 @@
 
 // ── Domain types ───────────────────────────────────────────────
 
-export interface UpdateRolesRequest {
-  roles: ("LEARNER" | "INSTRUCTOR" | "INSTRUCTOR_OPERATIONS" | "CONTENT_REVIEWER" | "CATALOG_MANAGER" | "COMMUNITY_MODERATOR" | "POLICY_MANAGER" | "PROMOTION_MANAGER" | "SUPPORT_AGENT" | "IDENTITY_ADMIN" | "FINANCE_OPERATOR" | "REPORT_ANALYST" | "NOTIFICATION_OPERATOR" | "AI_OPERATOR" | "PLATFORM_ADMIN" | "BREAK_GLASS_ADMIN")[];
-  reason: string;
-}
-
 export interface IdentityAccountResponse {
   userId?: string;
   email?: string;

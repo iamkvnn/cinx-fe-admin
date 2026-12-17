@@ -12,18 +12,12 @@ import type {
 import type {
   BanUserRequest,
   IdentityAccountResponse,
-  UpdateRolesRequest,
 } from '@/types';
 
 // ─────────────────────────────────────────────────────────────────
 
 // ── IdentityService ──────────────────────────────────────────────
 export const IdentityService = {
-
-  async updateRoles({ userId, body }: { userId: string; body: UpdateRolesRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<IdentityAccountResponse>> {
-    const { data } = await api.put(`/api/v1/identity/accounts/${userId}/roles`, body, config);
-    return data;
-  },
 
   async suspend({ userId, body }: { userId: string; body: BanUserRequest }, config?: AxiosRequestConfig): Promise<ApiResponse<IdentityAccountResponse>> {
     const { data } = await api.post(`/api/v1/identity/accounts/${userId}/suspend`, body, config);
