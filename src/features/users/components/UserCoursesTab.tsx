@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatCurrency } from "@/lib/format"
 import { formatDate } from "../format"
+import { sellingPrice } from "@/features/courses/format"
 
 /** The courses a user bought through paid orders. */
 export function UserCoursesTab({ courses }: { courses: any[] }) {
@@ -41,7 +42,7 @@ export function UserCoursesTab({ courses }: { courses: any[] }) {
                     {formatCurrency(course.price ?? 0)}
                   </TableCell>
                   <TableCell className="text-right font-medium">
-                    {formatCurrency(course.discountedPrice ?? course.price ?? 0)}
+                    {formatCurrency(sellingPrice(course.price, course.discountedPrice) ?? 0)}
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground text-sm">
                     {formatDate(course.orderDate)}

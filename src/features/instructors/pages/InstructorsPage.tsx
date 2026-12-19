@@ -50,7 +50,14 @@ export function InstructorsPage() {
   const queryClient = useQueryClient()
   const [searchTerm, setSearchTerm] = React.useState("")
   const debouncedSearch = useDebouncedValue(searchTerm)
-  const [statusFilter, setStatusFilter] = React.useState<ApplicationStatus>("APPROVED")
+  // null until someone picks: the page opens on the applications waiting for a decision, else on the approved list
+  const [chosenStatus, setChosenStatus] = React.useState<ApplicationStatus | null>(null)
+  const pendingCount = useQuery({
+    queryKey: ["instructors", "pending-count"],
+    queryFn: () => UserService.getAllUsers({ page: 1, size: 1, instructorApplicationStatus: "PENDING" }),
+    select: (res) => res.meta?.totalElements ?? 0,
+  })
+  const statusFilter: ApplicationStatus = chosenStatus ?? (pendingCount.data ? "PENDING" : "APPROVED")
   const [selectedInstructor, setSelectedInstructor] = React.useState<UserDto | null>(null)
   const [isDetailOpen, setIsDetailOpen] = React.useState(false)
   const [isTerminateDialogOpen, setIsTerminateDialogOpen] = React.useState(false)
@@ -68,6 +75,7 @@ export function InstructorsPage() {
       instructorApplicationStatus: statusFilter,
       sort: sortParam(sortConfig),
     }),
+    enabled: chosenStatus !== null || !pendingCount.isPending,
   })
 
   const verifyMutation = useMutation({
@@ -158,14 +166,14 @@ export function InstructorsPage() {
               onChange={e => { setSearchTerm(e.target.value); handlePageChange(1) }}
             />
             {/* items lets the trigger show the label instead of the raw status code */}
-            <Select items={STATUS_LABELS} value={statusFilter} onValueChange={(val) => { setStatusFilter((val as ApplicationStatus) || "APPROVED"); handlePageChange(1) }}>
+            <Select items={STATUS_LABELS} value={statusFilter} onValueChange={(val) => { setChosenStatus((val as ApplicationStatus) || "PENDING"); handlePageChange(1) }}>
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="Trạng thái" />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
                   <SelectItem value="APPROVED">Đã duyệt</SelectItem>
-                  <SelectItem value="PENDING">Chờ duyệt</SelectItem>
+                  <SelectItem value="PENDING">{pendingCount.data ? `Chờ duyệt (${pendingCount.data})` : "Chờ duyệt"}</SelectItem>
                   <SelectItem value="REJECTED">Bị từ chối</SelectItem>
                 </SelectGroup>
               </SelectContent>

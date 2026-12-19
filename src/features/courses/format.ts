@@ -4,6 +4,10 @@ export const formatPrice = (price: number | undefined) => {
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price)
 }
 
+/** What a buyer pays: the discounted price when there is one, else the list price (the backend sends 0 for "no discount"). */
+export const sellingPrice = (price: number | undefined, discountedPrice: number | undefined | null) =>
+  discountedPrice && discountedPrice > 0 && (price === undefined || discountedPrice < price) ? discountedPrice : price
+
 export const formatDuration = (minutes: number | undefined) => {
   if (!minutes) return '0 phút'
   const hours = Math.floor(minutes / 60)

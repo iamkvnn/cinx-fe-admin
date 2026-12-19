@@ -2,7 +2,7 @@
 import { PlayCircle, GitCompare, PlusCircle, MinusCircle, Edit, ArrowRight } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { formatDuration, formatPrice, getUniqueIds } from "../format"
+import { formatDuration, formatPrice, getUniqueIds, sellingPrice } from "../format"
 import { LessonIcon } from "./LessonIcon"
 
 /** One lesson of a course update, marked added, removed, changed or unchanged against the published one. */
@@ -219,8 +219,8 @@ export function CourseDiff({ published, course, publishedCurriculum, draftCurric
   const isTitleChanged = published?.title !== course.title
   const isPriceChanged = Number(published?.price ?? 0) !== Number(course.price ?? 0)
 
-  const oldDiscountedPrice = published?.discountedPrice !== undefined ? published.discountedPrice : (published?.price || 0)
-  const newDiscountedPrice = course.discountedPrice !== undefined ? course.discountedPrice : (course.price || 0)
+  const oldDiscountedPrice = sellingPrice(published?.price, published?.discountedPrice) ?? 0
+  const newDiscountedPrice = sellingPrice(course.price, course.discountedPrice) ?? 0
   const isDiscountedPriceChanged = Number(oldDiscountedPrice) !== Number(newDiscountedPrice)
 
   const isDurationChanged = Number(published?.duration ?? 0) !== Number(course.duration ?? 0)
