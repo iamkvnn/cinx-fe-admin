@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import type { ReviewNote, ReviewNoteInput } from "../api/reviewNotes"
-import { formatDuration, formatPrice } from "../format"
+import { formatDuration, formatPrice, sellingPrice } from "../format"
 import { AiCourseCheckCard } from "./AiCourseCheckCard"
 import { LessonIcon } from "./LessonIcon"
 import { LessonNoteEditor } from "./LessonNoteEditor"
@@ -165,7 +165,7 @@ export function CourseOverview({ data, sections, review }: { data: any; sections
           </div>
           <div className="flex justify-between items-center py-2 border-b">
             <span className="text-muted-foreground">Giá bán:</span>
-            <span className="font-bold text-primary text-lg">{formatPrice(data.discountedPrice !== undefined ? data.discountedPrice : data.price)}</span>
+            <span className="font-bold text-primary text-lg">{formatPrice(sellingPrice(data.price, data.discountedPrice))}</span>
           </div>
           <div className="flex justify-between items-center py-2 border-b">
             <span className="text-muted-foreground">Giảm giá:</span>

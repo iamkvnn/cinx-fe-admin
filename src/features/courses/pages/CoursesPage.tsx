@@ -16,6 +16,7 @@ import type { CourseResponse, PaginatedApiResponse } from "@/types"
 import { StatusBadge, getCourseDisplayStatus } from "../components/StatusBadge"
 import { useDebouncedValue } from "@/hooks/useDebouncedValue"
 import { sortParam } from "@/lib/sort"
+import { sellingPrice } from "../format"
 
 const formatPrice = (p: number | undefined) =>
   p === undefined ? "0 ₫" : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(p)
@@ -42,7 +43,7 @@ const COLUMNS: Column<CourseResponse>[] = [
       </div>
     )
   },
-  { key: "price", title: "Giá bán", sortable: true, render: (c) => formatPrice(c.price) },
+  { key: "price", title: "Giá bán", sortable: true, render: (c) => formatPrice(sellingPrice(c.price, c.discountedPrice)) },
   { key: "updatedAt", title: "Cập nhật", hideable: true, render: (c) => formatDate(c.updatedAt || c.createdAt) },
   { key: "status", title: "Trạng thái", render: (c) => <StatusBadge status={getCourseDisplayStatus(c)} /> },
   { key: "actions", title: "Hành động", className: "text-right", render: () => null },
