@@ -1,5 +1,5 @@
 import { api } from '@/lib/axios'
-import type { ApiResponse } from '@/types'
+import type { AdminOverviewResponse, ApiResponse } from '@/types'
 
 export interface ReportingOverview {
   activeAccounts?: number
@@ -7,23 +7,20 @@ export interface ReportingOverview {
   enrollments?: number
 }
 
-/**
- * Platform counters from the reporting service. Written by hand: reporting is not in the generated clients yet
- * (add it to codegen.config.json to retire this).
- */
-export interface FinanceOverview {
-  paidOrders?: number
-  paidRevenue?: number
+export interface DashboardRange {
+  startDate: string
+  endDate: string
+  groupBy: 'DAY' | 'MONTH'
 }
 
 export const ReportingApi = {
-  async getOverview(): Promise<ApiResponse<ReportingOverview>> {
-    const { data } = await api.get('/api/v1/reporting/overview')
+  /** Revenue, platform fee, orders, buyers, enrollments, their series and rankings for a range of business days. */
+  async getAdminOverview(range: DashboardRange): Promise<ApiResponse<AdminOverviewResponse>> {
+    const { data } = await api.get('/api/v1/reporting/admin/overview', { params: range })
     return data
   },
-  /** All-time paid orders and revenue (list price minus discounts); the retired statistics module had no successor with ranges. */
-  async getFinanceOverview(): Promise<ApiResponse<FinanceOverview>> {
-    const { data } = await api.get('/api/v1/reporting/finance/overview')
+  async getOverview(): Promise<ApiResponse<ReportingOverview>> {
+    const { data } = await api.get('/api/v1/reporting/overview')
     return data
   },
 }

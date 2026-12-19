@@ -2,7 +2,7 @@ import { DollarSign, TrendingUp, Users, BookOpen } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 const formatCurrency = (val?: number) => {
-  // no figure (reporting has no platform-fee total) is not the same as zero revenue
+  // no figure (the request failed or has not answered) is not the same as zero revenue
   if (val === undefined || val === null) return "—"
   return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val)
 }
