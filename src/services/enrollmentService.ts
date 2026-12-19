@@ -139,10 +139,30 @@ export const StatisticsService = {
     return data;
   },
 
-  /** Get admin instructor revenue series */
-  async getInstructorRevenueSeries({ instructorId, groupBy, startDate, endDate }: { instructorId: string; groupBy?: string; startDate?: string; endDate?: string }, config?: AxiosRequestConfig): Promise<ApiResponse<InstructorRevenueResponse>> {
-    const { data } = await api.get(`/api/v1/statistics/admin/instructors/${instructorId}/revenue/series`, { params: { groupBy, startDate, endDate }, ...config });
-    return data;
+  /** Revenue of one instructor over the last 12 months, shaped as the instructor page reads it (orders service, by day, summed by month). */
+  async getInstructorRevenueSeries({ instructorId }: { instructorId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<InstructorRevenueResponse>> {
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const now = new Date();
+    const from = iso(new Date(now.getFullYear(), now.getMonth() - 11, 1));
+    const { data } = await api.get(`/api/v1/orders/admin/instructors/${instructorId}/revenue`, { params: { from, to: iso(now) }, ...config });
+    const revenue = data?.data;
+    const byMonth = new Map<string, { grossRevenue: number; netRevenue: number }>();
+    for (const day of (revenue?.byDay ?? []) as { date: string; gross: number; net: number }[]) {
+      const key = String(day.date).slice(0, 7);
+      const bucket = byMonth.get(key) ?? { grossRevenue: 0, netRevenue: 0 };
+      bucket.grossRevenue += Number(day.gross) || 0;
+      bucket.netRevenue += Number(day.net) || 0;
+      byMonth.set(key, bucket);
+    }
+    return {
+      ...data,
+      data: revenue && {
+        totalRevenue: Number(revenue.gross) || 0,
+        revenueByMonth: [...byMonth].map(([timeLabel, v]) => ({ timeLabel, ...v })),
+        courseRevenues: ((revenue.byCourse ?? []) as { courseId: string; title: string; orders: number; gross: number }[])
+          .map((c) => ({ courseId: c.courseId, title: c.title, enrollmentCount: c.orders, revenue: Number(c.gross) || 0 })),
+      },
+    };
   },
 };
 

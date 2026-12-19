@@ -29,7 +29,7 @@ export function useInstructorDetail(id: string | undefined) {
   // 3. Fetch Instructor Revenue Analytics
   const { data: revenueAnalyticsData, isLoading: isLoadingRevenue } = useQuery({
     queryKey: ['instructor-revenue', id],
-    queryFn: () => StatisticsService.getInstructorRevenueSeries({ instructorId: id as string, groupBy: 'MONTH' }),
+    queryFn: () => StatisticsService.getInstructorRevenueSeries({ instructorId: id as string }),
     enabled: !!id
   })
 
