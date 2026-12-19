@@ -199,10 +199,10 @@ export function DashboardPage() {
     ? getLastDayOfMonth(endMonthStr)
     : endDateStr
 
-  // 1. Revenue and orders: all-time totals from reporting; no backend serves ranged series, so the date filter does not apply
+  // 1. Revenue, fee, orders, buyers, enrollments, series and rankings of the chosen range, from reporting
   const { data: financeData, isLoading: isLoadingPlatform } = useQuery({
-    queryKey: ["reporting-finance-overview"],
-    queryFn: () => ReportingApi.getFinanceOverview()
+    queryKey: ["reporting-admin-overview", timeGroup, queryStartDate, queryEndDate],
+    queryFn: () => ReportingApi.getAdminOverview({ startDate: queryStartDate, endDate: queryEndDate, groupBy: timeGroup })
   })
 
   // 2. Fetch account counters (reporting has no per-range or per-role user series)
@@ -217,13 +217,7 @@ export function DashboardPage() {
     queryFn: () => CourseStatisticsService.getAdminOverview({ groupBy: timeGroup, startDate: queryStartDate, endDate: queryEndDate })
   })
 
-  const finance = financeData?.data
-  const platformOverview: AdminOverviewResponse = {
-    totalGrossRevenue: finance?.paidRevenue,
-    paidOrdersInRange: finance?.paidOrders,
-    totalOrders: undefined,
-    enrollmentsInRange: reportingData?.data?.enrollments,
-  }
+  const platformOverview: AdminOverviewResponse = financeData?.data ?? {}
   const activeAccounts = reportingData?.data?.activeAccounts
   const courseOverview = courseData?.data
 
@@ -255,7 +249,7 @@ export function DashboardPage() {
 
   // Calculate paid order conversion rate
   const paymentRate = (platformOverview?.totalOrders && platformOverview?.paidOrdersInRange)
-    ? Math.round((platformOverview.paidOrdersInRange / platformOverview.totalOrders) * 100)
+    ? Math.min(100, Math.round((platformOverview.paidOrdersInRange / platformOverview.totalOrders) * 100))
     : null
 
   return (

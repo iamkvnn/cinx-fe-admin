@@ -123,7 +123,7 @@ export function CoursesTab({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate" title={course.title}>
-                        {course.title}
+                        {course.title || "Khóa học chưa có tên"}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {course.enrollmentCount} học viên đăng ký
