@@ -71,11 +71,6 @@ export const OrderService = {
     return data;
   },
 
-  async cancelOrder({ orderId }: { orderId: string }, config?: AxiosRequestConfig): Promise<ApiResponse<OrderDetailResponse>> {
-    const { data } = await api.put(`/api/v1/orders/${orderId}/cancel`, undefined, config);
-    return data;
-  },
-
   async getOrders({ page, size, query, sort }: { page?: number; size?: number; query?: string; sort?: string }, config?: AxiosRequestConfig): Promise<PaginatedApiResponse<OrderDetailResponse>> {
     const { data } = await api.get('/api/v1/orders', { params: { page, size, query, sort }, ...config });
     return data;

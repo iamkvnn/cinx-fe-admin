@@ -27,7 +27,7 @@ export function useInstructorDetail(id: string | undefined) {
   })
 
   // 3. Fetch Instructor Revenue Analytics
-  const { data: revenueAnalyticsData, isLoading: isLoadingRevenue } = useQuery({
+  const { data: revenueAnalyticsData, isLoading: isLoadingRevenue, isError: revenueFailed, refetch: refetchRevenue } = useQuery({
     queryKey: ['instructor-revenue', id],
     queryFn: () => StatisticsService.getInstructorRevenueSeries({ instructorId: id as string }),
     enabled: !!id
@@ -53,6 +53,8 @@ export function useInstructorDetail(id: string | undefined) {
     accountStatus: accountData?.data?.status,
     courseSummary: summaryData?.data,
     revenueAnalytics,
+    revenueFailed,
+    refetchRevenue,
     coursesList: courseListData?.data ?? [],
     formattedRevenueData,
     isLoading: isLoadingInstructor || isLoadingSummary || isLoadingRevenue || isLoadingCourses,

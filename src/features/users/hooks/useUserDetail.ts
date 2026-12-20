@@ -43,7 +43,7 @@ export function useUserDetail(id: string | undefined) {
   })
 
   // 5. Fetch User Orders (to extract real courses)
-  const { data: ordersData, isLoading: isLoadingOrders } = useQuery({
+  const { data: ordersData, isLoading: isLoadingOrders, isError: ordersFailed, refetch: refetchOrders } = useQuery({
     queryKey: ['user-orders', id],
     // the totals below need every order; the endpoint hands out at most 100 a page
     queryFn: async () => {
@@ -71,7 +71,7 @@ export function useUserDetail(id: string | undefined) {
               id: item.courseId,
               title: item.title || "Khóa học không rõ tên",
               price: item.price,
-              discountedPrice: item.discountedPrice,
+              paidAmount: item.paidAmount,
               orderDate: order.paidAt ?? order.createdAt
             })
           }
@@ -83,10 +83,11 @@ export function useUserDetail(id: string | undefined) {
 
   // learning cannot know what a user paid; commerce's paid orders do
   const totalSpent = React.useMemo(() => {
+    if (ordersFailed) return undefined
     if (!ordersData?.data || !Array.isArray(ordersData.data)) return 0
     const orders = ordersData.data as { status?: string; totalAmount?: number }[]
     return orders.filter((order) => order.status === "PAID").reduce((sum, order) => sum + (order.totalAmount ?? 0), 0)
-  }, [ordersData])
+  }, [ordersData, ordersFailed])
 
   const formattedActivity = React.useMemo(
     () => last12Months("hours", Array.isArray(activityData?.data) ? activityData.data : undefined,
@@ -102,6 +103,8 @@ export function useUserDetail(id: string | undefined) {
     hasActivity: !!activityData?.data && activityData.data.length > 0,
     userCourses,
     totalSpent,
+    ordersFailed,
+    refetchOrders,
     formattedActivity,
     isLoading: isLoadingUser || isLoadingEnrollment || isLoadingLearning || isLoadingActivity || isLoadingOrders,
   }

@@ -19,7 +19,7 @@ export function InstructorDetailPage() {
   const [isBanDialogOpen, setIsBanDialogOpen] = React.useState(false)
   const [isUnbanConfirmOpen, setIsUnbanConfirmOpen] = React.useState(false)
 
-  const { instructor, accountStatus, courseSummary, revenueAnalytics, coursesList, formattedRevenueData, isLoading } = useInstructorDetail(id)
+  const { instructor, accountStatus, courseSummary, revenueAnalytics, revenueFailed, refetchRevenue, coursesList, formattedRevenueData, isLoading } = useInstructorDetail(id)
 
   if (isLoading) return <DetailSkeleton variant="instructor" />
 
@@ -52,6 +52,8 @@ export function InstructorDetailPage() {
         averageRating={courseSummary?.averageRating}
         totalStudents={coursesList.reduce((acc: number, c) => acc + (c.enrollmentCount || 0), 0)}
         totalRevenue={revenueAnalytics?.totalRevenue}
+        revenueFailed={revenueFailed}
+        onRetryRevenue={() => void refetchRevenue()}
       />
 
       <Tabs defaultValue="overview" className="w-full">
@@ -61,7 +63,7 @@ export function InstructorDetailPage() {
         </TabsList>
 
         <TabsContent value="overview" className="outline-none">
-          <InstructorCoursesTab courses={coursesList} revenueAnalytics={revenueAnalytics} />
+          <InstructorCoursesTab courses={coursesList} revenueAnalytics={revenueAnalytics} revenueFailed={revenueFailed} />
         </TabsContent>
 
         <TabsContent value="revenue" className="outline-none">

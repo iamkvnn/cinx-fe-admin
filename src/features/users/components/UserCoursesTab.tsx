@@ -4,10 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatCurrency } from "@/lib/format"
 import { formatDate } from "../format"
-import { sellingPrice } from "@/features/courses/format"
 
 /** The courses a user bought through paid orders. */
-export function UserCoursesTab({ courses }: { courses: any[] }) {
+export function UserCoursesTab({ courses, failed, onRetry }: { courses: any[]; failed?: boolean; onRetry?: () => void }) {
   const navigate = useNavigate()
   return (
     <Card>
@@ -16,7 +15,12 @@ export function UserCoursesTab({ courses }: { courses: any[] }) {
         <CardDescription>Các khóa học học viên đã mua thông qua hóa đơn thành công.</CardDescription>
       </CardHeader>
       <CardContent>
-        {courses.length === 0 ? (
+        {failed ? (
+          <div className="text-center py-8 text-muted-foreground">
+            Không tải được lịch sử đơn hàng.{" "}
+            <button type="button" className="underline text-primary" onClick={onRetry}>Thử lại</button>
+          </div>
+        ) : courses.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">Học viên này chưa đăng ký khóa học nào.</div>
         ) : (
           <Table>
@@ -42,7 +46,7 @@ export function UserCoursesTab({ courses }: { courses: any[] }) {
                     {formatCurrency(course.price ?? 0)}
                   </TableCell>
                   <TableCell className="text-right font-medium">
-                    {formatCurrency(sellingPrice(course.price, course.discountedPrice) ?? 0)}
+                    {formatCurrency(course.paidAmount ?? course.price ?? 0)}
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground text-sm">
                     {formatDate(course.orderDate)}

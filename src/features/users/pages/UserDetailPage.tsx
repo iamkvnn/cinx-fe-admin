@@ -16,7 +16,7 @@ export function UserDetailPage() {
   const [isBanDialogOpen, setIsBanDialogOpen] = React.useState(false)
   const [isUnbanConfirmOpen, setIsUnbanConfirmOpen] = React.useState(false)
 
-  const { user, accountStatus, enrollmentSummary, learningSummary, hasActivity, userCourses, totalSpent, formattedActivity, isLoading } = useUserDetail(id)
+  const { user, accountStatus, enrollmentSummary, learningSummary, hasActivity, userCourses, totalSpent, ordersFailed, refetchOrders, formattedActivity, isLoading } = useUserDetail(id)
 
   if (isLoading) return <DetailSkeleton variant="user" />
 
@@ -38,6 +38,7 @@ export function UserDetailPage() {
         totalLearningSeconds={learningSummary?.totalLearningSeconds}
         averageProgressPercent={learningSummary?.averageProgressPercent}
         totalSpent={totalSpent}
+        onRetrySpent={() => void refetchOrders()}
       />
 
       <Tabs defaultValue="courses" className="w-full">
@@ -47,7 +48,7 @@ export function UserDetailPage() {
         </TabsList>
 
         <TabsContent value="courses" className="outline-none">
-          <UserCoursesTab courses={userCourses} />
+          <UserCoursesTab courses={userCourses} failed={ordersFailed} onRetry={() => void refetchOrders()} />
         </TabsContent>
 
         <TabsContent value="activity" className="outline-none">
