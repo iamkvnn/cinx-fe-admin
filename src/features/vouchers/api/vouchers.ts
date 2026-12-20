@@ -3,12 +3,6 @@ import type { ApiResponse, PaginatedApiResponse } from '@/types'
 
 export type DiscountType = 'PERCENT' | 'FIXED'
 
-export interface VoucherTargetRule {
-  targetType: 'COURSE' | 'CATEGORY' | 'INSTRUCTOR'
-  matchType: 'ALLOW' | 'DENY'
-  targetId: string
-}
-
 export interface Voucher {
   id: string
   code: string
@@ -25,7 +19,6 @@ export interface Voucher {
   validFrom: string
   validTo: string
   active: boolean
-  targetRules: VoucherTargetRule[]
 }
 
 export interface VoucherInput {
@@ -40,7 +33,6 @@ export interface VoucherInput {
   firstPurchaseOnly: boolean
   validFrom: string
   validTo: string
-  targetRules: VoucherTargetRule[]
 }
 
 /**
