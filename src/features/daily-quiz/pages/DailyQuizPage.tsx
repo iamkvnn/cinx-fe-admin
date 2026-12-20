@@ -125,7 +125,10 @@ export function DailyQuizPage() {
   const { data: today, isError: noToday } = useQuery({ queryKey: KEYS.today, queryFn: DailyQuizApi.today, retry: false })
   const questions = data ?? []
   const ids = questions.map((q) => q.id)
-  const refresh = () => queryClient.invalidateQueries({ queryKey: KEYS.list })
+  const refresh = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: KEYS.list }),
+    queryClient.invalidateQueries({ queryKey: KEYS.today }),
+  ])
 
   const save = useMutation({
     mutationFn: (body: UpsertDailyQuiz) => (editing ? DailyQuizApi.update(editing.id, body) : DailyQuizApi.create(body)),

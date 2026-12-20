@@ -82,7 +82,17 @@ export function CoursesPage() {
   // Fetch Instructor options
   const { data: instructorsData } = useQuery({
     queryKey: ["instructors-all"],
-    queryFn: () => UserService.getAllUsers({ isInstructorVerified: true, size: 100 }),
+    queryFn: async () => {
+      const size = 100
+      const firstPage = await UserService.getAllUsers({ page: 1, isInstructorVerified: true, size })
+      const totalPages = Math.max(1, firstPage.meta?.totalPages ?? 1)
+      const remainingPages = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, index) =>
+          UserService.getAllUsers({ page: index + 2, isInstructorVerified: true, size }),
+        ),
+      )
+      return { ...firstPage, data: [...(firstPage.data ?? []), ...remainingPages.flatMap((page) => page.data ?? [])] }
+    },
   })
   const instructors = instructorsData?.data || []
   const { data, isLoading } = useQuery({

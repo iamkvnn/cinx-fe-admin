@@ -147,7 +147,7 @@ export function PoliciesPage() {
       slug,
       title,
       summary: summary || undefined,
-      effectiveAt: effectiveAt ? new Date(effectiveAt).toISOString() : undefined,
+      effectiveAt: effectiveAt || undefined,
       displayOrder,
       sections
     }
@@ -162,7 +162,7 @@ export function PoliciesPage() {
       policyType,
       title,
       summary: summary || undefined,
-      effectiveAt: effectiveAt ? new Date(effectiveAt).toISOString() : undefined,
+      effectiveAt: effectiveAt || undefined,
       displayOrder,
       sections
     }
