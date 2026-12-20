@@ -8,9 +8,11 @@ interface Props {
   averageRating?: number
   totalStudents: number
   totalRevenue?: number
+  revenueFailed?: boolean
+  onRetryRevenue?: () => void
 }
 
-export function InstructorMetrics({ courseCount, publishedCourseCount, averageRating, totalStudents, totalRevenue }: Props) {
+export function InstructorMetrics({ courseCount, publishedCourseCount, averageRating, totalStudents, totalRevenue, revenueFailed, onRetryRevenue }: Props) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
       <MetricCard icon={BookOpen} tone="bg-blue-50 dark:bg-blue-900/20 text-blue-600" label="Tổng khóa học">
@@ -33,7 +35,9 @@ export function InstructorMetrics({ courseCount, publishedCourseCount, averageRa
         className="col-span-2 md:col-span-1 lg:col-span-1"
         valueClassName="text-green-600 dark:text-green-500"
       >
-        {formatCompactNumber(totalRevenue ?? 0)}
+        {revenueFailed ? (
+          <button type="button" className="text-sm font-normal text-destructive underline" onClick={onRetryRevenue}>Không tải được · Thử lại</button>
+        ) : formatCompactNumber(totalRevenue ?? 0)}
       </MetricCard>
     </div>
   )

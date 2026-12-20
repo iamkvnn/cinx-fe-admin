@@ -40,7 +40,8 @@ export interface OrderItemResponse {
   courseId?: string;
   title?: string;
   price?: number;
-  discountedPrice?: number;
+  /** What the line cost after the voucher share; `price` is the list price at purchase. */
+  paidAmount?: number;
 }
 
 export interface PaymentResponse {

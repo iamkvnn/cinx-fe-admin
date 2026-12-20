@@ -66,7 +66,7 @@ function toForm(v: Voucher): FormState {
 /** The picker gives a local "YYYY-MM-DDTHH:mm"; commerce compares voucher times in UTC, so send the UTC wall time. */
 const toUtcDateTime = (value: string) => new Date(value).toISOString().slice(0, 19)
 
-function toInput(f: FormState, targetRules: Voucher["targetRules"]): VoucherInput {
+function toInput(f: FormState): VoucherInput {
   return {
     discountType: f.discountType,
     discountValue: Number(f.discountValue),
@@ -78,7 +78,6 @@ function toInput(f: FormState, targetRules: Voucher["targetRules"]): VoucherInpu
     firstPurchaseOnly: f.firstPurchaseOnly,
     validFrom: toUtcDateTime(f.validFrom),
     validTo: toUtcDateTime(f.validTo),
-    targetRules,
   }
 }
 
@@ -191,8 +190,8 @@ export function CouponsPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (f: FormState) => {
-      if (dialog?.mode === "edit") return VoucherApi.update(dialog.voucher.code, toInput(f, dialog.voucher.targetRules ?? []))
-      return VoucherApi.create({ code: f.code.trim(), ...toInput(f, []) })
+      if (dialog?.mode === "edit") return VoucherApi.update(dialog.voucher.code, toInput(f))
+      return VoucherApi.create({ code: f.code.trim(), ...toInput(f) })
     },
     onSuccess: () => { void invalidate(); close() },
   })

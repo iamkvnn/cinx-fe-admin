@@ -7,7 +7,7 @@ import { StatusBadge, getCourseDisplayStatus } from "@/features/courses/componen
 import { formatCurrency } from "@/lib/format"
 
 /** The instructor's courses with enrollments, rating and estimated revenue per course. */
-export function InstructorCoursesTab({ courses, revenueAnalytics }: { courses: any[]; revenueAnalytics: any }) {
+export function InstructorCoursesTab({ courses, revenueAnalytics, revenueFailed }: { courses: any[]; revenueAnalytics: any; revenueFailed?: boolean }) {
   const navigate = useNavigate()
   return (
     <Card>
@@ -63,7 +63,7 @@ export function InstructorCoursesTab({ courses, revenueAnalytics }: { courses: a
                       )}
                     </TableCell>
                     <TableCell className="text-right font-medium">
-                      {formatCurrency(courseRevenue?.revenue ?? 0)}
+                      {revenueFailed ? <span className="text-muted-foreground">-</span> : formatCurrency(courseRevenue?.revenue ?? 0)}
                     </TableCell>
                   </TableRow>
                 );

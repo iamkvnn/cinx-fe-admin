@@ -7,10 +7,12 @@ interface Props {
   completedCourseCount?: number
   totalLearningSeconds?: number
   averageProgressPercent?: number
-  totalSpent: number
+  /** Undefined when the orders could not be loaded: shown as a failure, never as 0. */
+  totalSpent?: number
+  onRetrySpent?: () => void
 }
 
-export function UserMetrics({ enrolledCourseCount, completedCourseCount, totalLearningSeconds, averageProgressPercent, totalSpent }: Props) {
+export function UserMetrics({ enrolledCourseCount, completedCourseCount, totalLearningSeconds, averageProgressPercent, totalSpent, onRetrySpent }: Props) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
       <MetricCard icon={BookOpen} tone="bg-blue-50 dark:bg-blue-900/20 text-blue-600" label="Khóa đã tham gia">
@@ -26,7 +28,9 @@ export function UserMetrics({ enrolledCourseCount, completedCourseCount, totalLe
         {averageProgressPercent ?? 0}%
       </MetricCard>
       <MetricCard icon={CreditCard} tone="bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600" label="Tổng chi tiêu" className="col-span-2 md:col-span-1 lg:col-span-1">
-        {formatCurrency(totalSpent)}
+        {totalSpent === undefined ? (
+          <button type="button" className="text-sm font-normal text-destructive underline" onClick={onRetrySpent}>Không tải được · Thử lại</button>
+        ) : formatCurrency(totalSpent)}
       </MetricCard>
     </div>
   )
