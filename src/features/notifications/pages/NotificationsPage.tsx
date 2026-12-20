@@ -61,12 +61,29 @@ export function NotificationsPage() {
 
   const toggleReadMutation = useMutation({
     mutationFn: (notificationId: string) => NotificationService.toggleRead({ notificationId }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+      queryClient.invalidateQueries({ queryKey: ["header-notifications"] }),
+      queryClient.invalidateQueries({ queryKey: ["unread-count"] }),
+    ]),
+  })
+
+  const markAllReadMutation = useMutation({
+    mutationFn: () => NotificationService.markAllAsRead(),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+      queryClient.invalidateQueries({ queryKey: ["header-notifications"] }),
+      queryClient.invalidateQueries({ queryKey: ["unread-count"] }),
+    ]),
   })
 
   const deleteMutation = useMutation({
     mutationFn: (notificationId: string) => NotificationService.deleteNotification({ notificationId }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+      queryClient.invalidateQueries({ queryKey: ["header-notifications"] }),
+      queryClient.invalidateQueries({ queryKey: ["unread-count"] }),
+    ]),
   })
 
   const handleNotificationClick = (n: UserNotificationResponse) => {
@@ -76,19 +93,12 @@ export function NotificationsPage() {
     setSelectedNotification(n)
   }
 
-  const notifications: UserNotificationResponse[] = (data?.data ?? [])
-
   const paginatedData: PaginatedApiResponse<UserNotificationResponse> = data || {
     success: true,
     message: "",
     data: [],
     meta: { page: 1, limit: 10, totalElements: 0, totalPages: 0 }
   }
-
-  const markAllRead = () => {
-    notifications.filter((n: UserNotificationResponse) => !n.isRead).forEach((n: UserNotificationResponse) => { if (n.id) toggleReadMutation.mutate(n.id) })
-  }
-
 
   const columns: Column<UserNotificationResponse>[] = [
     ...COLUMNS.slice(0, 3),
@@ -116,7 +126,7 @@ export function NotificationsPage() {
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold tracking-tight">Thông báo</h2>
-        <Button variant="outline" onClick={markAllRead}>
+        <Button variant="outline" onClick={() => markAllReadMutation.mutate()} disabled={markAllReadMutation.isPending}>
           <Check className="mr-2 h-4 w-4" /> Đánh dấu tất cả đã đọc
         </Button>
       </div>

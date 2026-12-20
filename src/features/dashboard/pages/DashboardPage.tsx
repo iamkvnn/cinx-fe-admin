@@ -107,12 +107,12 @@ export function DashboardPage() {
         setEndDateStr(todayStr)
       } else if (dayRangeType === "14_DAYS") {
         const start = new Date(now)
-        start.setDate(now.getDate() - 14)
+        start.setDate(now.getDate() - 13)
         setStartDateStr(formatDateObj(start < minDate ? minDate : start))
         setEndDateStr(todayStr)
       } else if (dayRangeType === "7_DAYS") {
         const start = new Date(now)
-        start.setDate(now.getDate() - 7)
+        start.setDate(now.getDate() - 6)
         setStartDateStr(formatDateObj(start < minDate ? minDate : start))
         setEndDateStr(todayStr)
       }
