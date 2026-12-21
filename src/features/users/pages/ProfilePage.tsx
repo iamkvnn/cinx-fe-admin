@@ -208,7 +208,15 @@ export function ProfilePage() {
           <CardContent className="pt-0 px-6 pb-6 relative text-center flex flex-col items-center">
             {/* Avatar block with border & hover zoom */}
             <div 
+              role="button"
+              tabIndex={0}
               onClick={() => !uploadingAvatar && fileInputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  if (!uploadingAvatar) fileInputRef.current?.click()
+                }
+              }}
               className="relative group -mt-14 h-24 w-24 rounded-full overflow-hidden border-4 border-card bg-muted flex items-center justify-center text-primary font-bold text-3xl shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
             >
               {currentUser.avatarUrl ? (
