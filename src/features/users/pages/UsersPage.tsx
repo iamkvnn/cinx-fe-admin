@@ -58,7 +58,7 @@ export function UsersPage() {
       title: "Hành động",
       className: "text-right",
       render: (u) => (
-        <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+        <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
           <Button variant="ghost" size="icon" onClick={() => navigate(`/users/${u.userId}`)} title="Xem chi tiết">
             <Eye className="h-4 w-4 text-primary" />
           </Button>

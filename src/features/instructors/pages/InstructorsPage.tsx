@@ -104,7 +104,7 @@ export function InstructorsPage() {
       title: "Hành động",
       className: "text-right",
       render: (instructor) => (
-        <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+        <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
           <Button
             variant="ghost"
             size="icon"
