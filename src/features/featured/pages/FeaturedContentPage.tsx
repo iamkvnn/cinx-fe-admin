@@ -74,6 +74,7 @@ function PathsTab() {
     mutationFn: (path: FeaturedPath) => FeaturedApi.updatePath(path.id, {
       name: path.name, roleTitle: path.roleTitle, estimatedMonths: path.estimatedMonths,
       hoursPerWeek: path.hoursPerWeek, active: !path.active, courseIds: path.courses.map((c) => c.id),
+      ...(path.items ? { items: path.items } : {}),
     }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: KEYS.paths }),
   })

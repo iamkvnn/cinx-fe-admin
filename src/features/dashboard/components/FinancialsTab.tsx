@@ -39,6 +39,10 @@ export function FinancialsTab({
   revenueChartData,
   paymentRate,
 }: FinancialsTabProps) {
+  const hasRevenueInRange = revenueChartData.some((item) =>
+    item["Doanh thu gộp"] !== 0 || item["Phí hệ thống"] !== 0,
+  )
+
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -99,6 +103,13 @@ export function FinancialsTab({
               <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
                 Không có dữ liệu thời gian.
               </div>
+            ) : !hasRevenueInRange ? (
+              <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
+                <p className="text-sm font-medium">Chưa có doanh thu phát sinh trong kỳ này.</p>
+                <p className="max-w-md text-xs text-muted-foreground">
+                  Đơn hàng dùng mã giảm 100% vẫn được tính là đã thanh toán, nhưng không làm tăng doanh thu.
+                </p>
+              </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={revenueChartData} margin={{ top: 20, right: 20, left: 10, bottom: 20 }}>
@@ -114,7 +125,19 @@ export function FinancialsTab({
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted-foreground)/0.2)" />
                   <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} dy={10} />
-                  <YAxis axisLine={false} tickLine={false} tickFormatter={(val) => `${val / 1000000}M`} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    allowDecimals={false}
+                    domain={[0, "dataMax"]}
+                    tickFormatter={(val) => new Intl.NumberFormat("vi-VN", {
+                      style: "currency",
+                      currency: "VND",
+                      notation: "compact",
+                      maximumFractionDigits: 1,
+                    }).format(Number(val))}
+                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                  />
                   <Tooltip
                     formatter={(val) => [formatCurrency(Number(val)), ""]}
                     contentStyle={{
