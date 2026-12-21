@@ -233,6 +233,7 @@ export interface UpsertFeaturedPathRequest {
   courseIds: string[];
   description?: string;
   outcomes?: string[];
+  items?: { courseId: string; lessonId: string; orderIndex: number; phase?: string | null }[];
 }
 
 export interface FeaturedPathResponse {
@@ -246,6 +247,7 @@ export interface FeaturedPathResponse {
   courses?: Course[];
   description?: string;
   outcomes?: string[];
+  items?: { courseId: string; lessonId: string; orderIndex: number; phase?: string | null }[];
 }
 
 export interface CategoryResponse {

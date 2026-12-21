@@ -31,6 +31,7 @@ export interface FeaturedPath {
   courses: { id: string; title: string; thumbnailUrl?: string | null }[]
   description?: string | null
   outcomes?: string[]
+  items?: { courseId: string; lessonId: string; orderIndex: number; phase?: string | null }[]
 }
 
 export interface UpsertFeaturedPath {
@@ -44,6 +45,7 @@ export interface UpsertFeaturedPath {
   description?: string
   /** ≤ 5 lines × 120 chars: "Học xong lộ trình, bạn làm được" */
   outcomes?: string[]
+  items?: { courseId: string; lessonId: string; orderIndex: number; phase?: string | null }[]
 }
 
 export interface FeaturedCourse {
