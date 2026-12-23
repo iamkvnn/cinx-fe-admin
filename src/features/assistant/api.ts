@@ -167,33 +167,40 @@ async function readStream(res: Response, consume: (event: AssistantEvent, id?: n
   }
   const reader = res.body.getReader()
   const decoder = new TextDecoder('utf-8')
+  const readLine = frameReader(consume)
   let buffer = ''
-  let name = ''
-  let id: number | undefined
-  let data = ''
   while (true) {
     const { value, done } = await reader.read()
     if (done) break
     buffer += decoder.decode(value, { stream: true })
     const lines = buffer.split('\n')
     buffer = lines.pop() ?? ''
-    for (const raw of lines) {
-      const line = raw.replace(/\r$/, '')
-      if (line === '') {
-        if (name && data) {
-          const frame = JSON.parse(data)
-          if (frame?.v !== 2 || typeof frame.turnId !== 'string' || !Number.isSafeInteger(id) ||
-              frame.seq !== id || !('data' in frame)) throw new Error('Invalid assistant event')
-          consume({ event: name, data: frame.data } as AssistantEvent, id)
-        }
-        id = undefined
-        name = ''
-        data = ''
-      } else if (line.startsWith('id:')) id = Number(line.slice(3).trim())
-      else if (line.startsWith('event:')) name = line.slice(6).trim()
-      else if (line.startsWith('data:')) data += line.slice(5).trim()
-    }
+    for (const raw of lines) readLine(raw.replace(/\r$/, ''))
   }
+}
+
+/** Gathers the lines of one server-sent event and passes it on at the blank line that ends it. */
+function frameReader(consume: (event: AssistantEvent, id?: number) => void) {
+  let name = ''
+  let id: number | undefined
+  let data = ''
+  return (line: string) => {
+    if (line === '') {
+      if (name && data) deliver(consume, name, data, id)
+      id = undefined
+      name = ''
+      data = ''
+    } else if (line.startsWith('id:')) id = Number(line.slice(3).trim())
+    else if (line.startsWith('event:')) name = line.slice(6).trim()
+    else if (line.startsWith('data:')) data += line.slice(5).trim()
+  }
+}
+
+function deliver(consume: (event: AssistantEvent, id?: number) => void, name: string, data: string, id: number | undefined) {
+  const frame = JSON.parse(data)
+  if (frame?.v !== 2 || typeof frame.turnId !== 'string' || !Number.isSafeInteger(id) ||
+      frame.seq !== id || !('data' in frame)) throw new Error('Invalid assistant event')
+  consume({ event: name, data: frame.data } as AssistantEvent, id)
 }
 
 function code(error: unknown): string {
