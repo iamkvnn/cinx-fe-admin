@@ -18,4 +18,4 @@ Screens live in `src/features/<area>/` (`ls src/features` for the list); routes 
 
 ## Check a change
 
-`pnpm lint` · `pnpm build` (runs `tsc -b`). There is no test runner yet.
+`pnpm lint` · `pnpm build` (runs `tsc -b`). `pnpm test` runs the Vitest unit tests.
