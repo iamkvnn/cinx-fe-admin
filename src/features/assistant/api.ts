@@ -58,73 +58,106 @@ export async function streamTurn(params: {
     message: params.message, placement: params.placement, sessionId: params.sessionId,
     context: { ...params.context, platform: 'admin', uiLanguage: 'vi' }, clientRequestId: key,
   })
-  let turnId = params.resumeId
-  let seq = -1
-  let ended = false
-  const consume = (event: AssistantEvent, id?: number) => {
-    if (params.signal.aborted || ended) return
-    if (id !== undefined) {
-      if (id <= seq) return
-      if (id !== seq + 1) throw new Error('Missing event')
-      seq = id
-    }
-    params.onConnection(false)
-    if (event.event === 'session') turnId = event.data.turnId
-    if (event.event === 'done' || event.event === 'error') ended = true
-    params.onEvent(event)
-  }
-
+  const stream = turnReader(params)
   for (let attempt = 0; attempt <= 3; attempt++) {
     if (attempt) {
       params.onConnection(true)
       await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** (attempt - 1)))
     }
     if (params.signal.aborted) return
-    const token = useAuthStore.getState().accessToken
-    const path = turnId ? '/turns/' + encodeURIComponent(turnId) + '/events?after=' + seq : '/chat'
     try {
-      const res = await fetch(env.API_URL + BASE + path, {
-        method: turnId ? 'GET' : 'POST', signal: params.signal,
-        headers: {
-          Accept: 'text/event-stream',
-          ...(!turnId ? { 'Content-Type': 'application/json', 'Idempotency-Key': key } : {}),
-          ...(token ? { Authorization: 'Bearer ' + token } : {}),
-        },
-        body: turnId ? undefined : body,
-      })
-      await readStream(res, consume)
-      if (ended) return
+      await readStream(await openStream(stream, key, body, params.signal), stream.consume)
+      if (stream.ended) return
     } catch (error) {
-      if (params.signal.aborted || (error instanceof AssistantError && error.status < 500 && error.status !== 408)) throw error
+      if (params.signal.aborted || isRefusal(error)) throw error
     }
   }
+  if (await followSnapshot(stream, params.signal, params.onConnection)) return
+  if (params.signal.aborted) return
+  throw new AssistantError(503, 'STREAM_INTERRUPTED', 'Stream interrupted')
+}
+
+type TurnReader = ReturnType<typeof turnReader>
+
+/** Passes each frame on once and in order, and remembers which turn is running and whether it ended. */
+function turnReader(params: {
+  resumeId?: string
+  signal: AbortSignal
+  onEvent: (event: AssistantEvent) => void
+  onConnection: (reconnecting: boolean) => void
+}) {
+  const stream = {
+    turnId: params.resumeId,
+    seq: -1,
+    ended: false,
+    consume(event: AssistantEvent, id?: number) {
+      if (params.signal.aborted || stream.ended) return
+      if (id !== undefined) {
+        if (id <= stream.seq) return
+        if (id !== stream.seq + 1) throw new Error('Missing event')
+        stream.seq = id
+      }
+      params.onConnection(false)
+      if (event.event === 'session') stream.turnId = event.data.turnId
+      if (event.event === 'done' || event.event === 'error') stream.ended = true
+      params.onEvent(event)
+    },
+  }
+  return stream
+}
+
+/** Starts the turn, or rejoins it after the last frame seen. */
+function openStream(stream: TurnReader, key: string, body: string, signal: AbortSignal) {
+  const token = useAuthStore.getState().accessToken
+  const running = stream.turnId
+  const path = running ? '/turns/' + encodeURIComponent(running) + '/events?after=' + stream.seq : '/chat'
+  return fetch(env.API_URL + BASE + path, {
+    method: running ? 'GET' : 'POST', signal,
+    headers: {
+      Accept: 'text/event-stream',
+      ...(running ? {} : { 'Content-Type': 'application/json', 'Idempotency-Key': key }),
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+    },
+    body: running ? undefined : body,
+  })
+}
+
+/** An answer the server will give again: retrying cannot help. */
+function isRefusal(error: unknown) {
+  return error instanceof AssistantError && error.status < 500 && error.status !== 408
+}
+
+/** Polls the turn's snapshot once the stream is gone; true when the turn finished or the caller left. */
+async function followSnapshot(stream: TurnReader, signal: AbortSignal, onConnection: (reconnecting: boolean) => void) {
   let delay = 1000
   let failures = 0
-  while (turnId && !params.signal.aborted) {
-    params.onConnection(true)
+  while (stream.turnId && !signal.aborted) {
+    onConnection(true)
     try {
-      const snapshot = (await api.get(BASE + '/turns/' + encodeURIComponent(turnId) + '/snapshot', {
-        signal: params.signal, skipToast: true,
+      const snapshot = (await api.get(BASE + '/turns/' + encodeURIComponent(stream.turnId) + '/snapshot', {
+        signal, skipToast: true,
       })).data
-      if (params.signal.aborted) return
-      if (snapshot.turnId !== turnId || snapshot.lastSeq < seq) throw new Error('Stale snapshot')
+      if (signal.aborted) return true
+      if (snapshot.turnId !== stream.turnId || snapshot.lastSeq < stream.seq) throw new Error('Stale snapshot')
       if (snapshot.status !== 'RUNNING') {
-        consume({ event: 'text_reset', data: {} })
-        consume({ event: 'text_delta', data: { delta: snapshot.answer } })
-        for (const event of snapshot.events) consume(event)
-        if (ended) return
-        break
+        replay(stream, snapshot)
+        return stream.ended
       }
       failures = 0
     } catch (error) {
       const status = (error as { response?: { status?: number } })?.response?.status
-      if (params.signal.aborted || (status && status < 500 && status !== 408) || ++failures >= 4) throw error
+      if (signal.aborted || (status && status < 500 && status !== 408) || ++failures >= 4) throw error
     }
     await new Promise((resolve) => setTimeout(resolve, delay))
     delay = Math.min(delay * 2, 8000)
   }
-  if (params.signal.aborted) return
-  throw new AssistantError(503, 'STREAM_INTERRUPTED', 'Stream interrupted')
+  return false
+}
+
+function replay(stream: TurnReader, snapshot: { answer: string; events: AssistantEvent[] }) {
+  stream.consume({ event: 'text_reset', data: {} })
+  stream.consume({ event: 'text_delta', data: { delta: snapshot.answer } })
+  for (const event of snapshot.events) stream.consume(event)
 }
 
 async function readStream(res: Response, consume: (event: AssistantEvent, id?: number) => void) {

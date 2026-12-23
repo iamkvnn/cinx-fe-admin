@@ -1,22 +1,13 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { useLocation, useMatch } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
 import { ArrowUp, Check, ChevronsRight, Copy, History, Loader2, Sparkles, Square, SquarePen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/features/auth/store/useAuthStore'
 import { Markdown } from './Markdown'
 import type { Session } from './api'
-import { AssistantApi, AssistantError, streamTurn, type AdminPlacement, type ProposedAction } from './api'
-
-type Turn = {
-  key: string
-  message: string
-  text: string
-  steps: { callId: string; name: string; ok?: boolean }[]
-  actions: ProposedAction[]
-  state: 'streaming' | 'done' | 'failed' | 'stopped'
-  error?: string
-}
+import { AssistantApi, AssistantError, type AdminPlacement, type ProposedAction } from './api'
+import { useConversation, type Turn } from './conversation'
 
 const MFA = 'MFA_STEP_UP_REQUIRED'
 const PAGE_LABEL: Record<AdminPlacement, string> = {
@@ -141,7 +132,6 @@ function Drawer({ placement, courseId, onClose, initial, onSelect }: PanelProps 
   initial?: Session | null; onSelect: (session: Session | null) => void
 }) {
   const [history, setHistory] = useState(false)
-  const [consentError, setConsentError] = useState(false)
   const dashboard = placement === 'admin_reports' || placement === 'admin_operations'
   const user = useAuthStore((s) => s.session?.sessionId)
   const sessions = useQuery({
@@ -155,29 +145,16 @@ function Drawer({ placement, courseId, onClose, initial, onSelect }: PanelProps 
       return groups.flat().sort((x, y) => Date.parse(y.updatedAt) - Date.parse(x.updatedAt))
     },
   })
-  const queryClient = useQueryClient()
-  const [turns, setTurns] = useState<Turn[]>([])
-  const [sessionId, setSessionId] = useState<string | null>(null)
-  const [input, setInput] = useState('')
-  const abort = useRef<AbortController | null>(null)
-  const [turnId, setTurnId] = useState<string | null>(null)
-  const [reconnecting, setReconnecting] = useState(false)
-  const [stopping, setStopping] = useState(false)
-  async function stop() {
-    if (!turnId || stopping) return
-    setStopping(true)
-    try {
-      await AssistantApi.cancelTurn(turnId)
-    } catch {
-      setStopping(false)
-    }
-  }
   const list = useRef<HTMLDivElement>(null)
+  const follow = useRef(true)
+  const chat = useConversation({
+    placement, courseId, initial,
+    onSend: () => { setHistory(false); follow.current = true },
+  })
+  const { turns, sessionId, send, running, stopping, reconnecting, restoring, restoreFailed } = chat
   const policy = useQuery({ queryKey: ['assistant', 'policy', user], queryFn: AssistantApi.policy })
   const caps = useQuery({ queryKey: ['assistant', 'caps', user, placement], queryFn: () => AssistantApi.capabilities(placement), retry: false })
-  const running = turns.some((t) => t.state === 'streaming')
 
-  const follow = useRef(true)
   useEffect(() => { if (follow.current) list.current?.scrollTo({ top: list.current.scrollHeight }) }, [turns])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -185,85 +162,12 @@ function Drawer({ placement, courseId, onClose, initial, onSelect }: PanelProps 
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const [restoring, setRestoring] = useState(true)
-  const [restoreFailed, setRestoreFailed] = useState(false)
-  useEffect(() => {
-    const controller = new AbortController()
-    const { signal } = controller
-    if (initial === null) {
-      setRestoring(false)
-      return () => { abort.current?.abort() }
-    }
-    void AssistantApi.latest(placement, courseId, signal, initial?.id).then((result) => {
-      if (signal.aborted) return
-      if (!result) { if (initial) setRestoreFailed(true); return }
-      setSessionId(result.session.id)
-      setTurns(result.turns.filter((row) => row.status !== 'RUNNING').map((row): Turn => ({
-        key: row.id, message: row.message, text: row.answer ?? '', error: row.errorCode,
-        steps: row.events.flatMap((event) => {
-          if (event.event !== 'tool_start') return []
-          const result = row.events.find((e) => e.event === 'tool_result' && e.data.callId === event.data.callId)
-          return [{ callId: event.data.callId, name: event.data.name, ok: result?.event === 'tool_result' ? result.data.ok : undefined }]
-        }),
-        actions: row.events.flatMap((event) => event.event === 'action_required' ? [event.data.pendingAction] : []),
-        state: row.status === 'COMPLETED' ? 'done' : row.errorCode === 'CANCELLED' ? 'stopped' : 'failed',
-      })))
-      const live = result.turns.find((row) => row.status === 'RUNNING')
-      if (live) void send(live.message, live.id)
-    }).catch(() => { if (!signal.aborted) setRestoreFailed(true) })
-      .finally(() => { if (!signal.aborted) setRestoring(false) })
-    return () => { controller.abort(); abort.current?.abort() }
-  }, [placement, courseId, initial])
-
-  async function send(text: string, resumeId?: string) {
-    const message = text.trim()
-    if (!message || running || abort.current || (restoring && !resumeId)) return
-    setHistory(false)
-    follow.current = true
-    if (resumeId) setTurnId(resumeId)
-    const key = crypto.randomUUID()
-    const patch = (fn: (t: Turn) => Turn) => setTurns((all) => all.map((t) => (t.key === key ? fn(t) : t)))
-    setTurns((all) => [...all, { key, message, text: '', steps: [], actions: [], state: 'streaming' }])
-    setInput('')
-    const controller = new AbortController()
-    abort.current = controller
-    try {
-      await streamTurn({
-        message, placement, sessionId, resumeId, context: courseId ? { courseId } : {}, signal: controller.signal,
-        onConnection: setReconnecting,
-        onEvent: (e) => {
-          if (controller.signal.aborted) return
-          if (e.event === 'session') {
-            setSessionId(e.data.sessionId)
-            setTurnId(e.data.turnId)
-          }
-          else if (e.event === 'tool_start') patch((t) => ({ ...t, steps: [...t.steps.filter((s) => s.callId !== e.data.callId), { callId: e.data.callId, name: e.data.name }] }))
-          else if (e.event === 'tool_result') patch((t) => ({ ...t, steps: t.steps.map((s) => (s.callId === e.data.callId ? { ...s, ok: e.data.ok } : s)) }))
-          else if (e.event === 'text_delta') patch((t) => ({ ...t, text: t.text + e.data.delta }))
-          else if (e.event === 'text_reset') patch((t) => ({ ...t, text: '' }))
-          else if (e.event === 'action_required') patch((t) => ({ ...t, actions: [...t.actions.filter((a) => a.id !== e.data.pendingAction.id), e.data.pendingAction] }))
-          else if (e.event === 'done') patch((t) => ({ ...t, text: e.data.answer || t.text, state: 'done' }))
-          else if (e.event === 'error') patch((t) => ({ ...t, state: e.data.code === 'CANCELLED' ? 'stopped' : 'failed', error: e.data.code }))
-        },
-      })
-    } catch (error) {
-      if (!controller.signal.aborted) patch((t) => ({ ...t, state: 'failed', error: error instanceof AssistantError ? error.code : 'ERROR' }))
-    } finally {
-      abort.current = null
-      setTurnId(null)
-      setReconnecting(false)
-      setStopping(false)
-      patch((t) => (t.state === 'streaming' ? { ...t, state: controller.signal.aborted ? 'done' : 'failed' } : t))
-    }
-  }
-
   const allowed = (id: string) => caps.data?.capabilities.some((cap) => cap.id === id)
   const quick = dashboard ? [
     ...(allowed('admin.metrics') ? QUICK.admin_reports : []),
     ...(allowed('admin.operations') ? QUICK.admin_operations : []),
   ] : QUICK[placement]
-  const status = restoring ? 'Đang mở cuộc trò chuyện…' : stopping ? 'Đang dừng…' : reconnecting ? 'Đang kết nối lại…'
-    : running ? 'Đang trả lời…' : 'Sẵn sàng giúp bạn'
+  const status = statusLine({ restoring, stopping, reconnecting, running })
   const busy = running || restoring
   const { width, handle } = useDrawerWidth()
 
@@ -283,69 +187,111 @@ function Drawer({ placement, courseId, onClose, initial, onSelect }: PanelProps 
         <Button variant="ghost" size="icon-sm" disabled={busy} onClick={() => setHistory(!history)} aria-expanded={history} aria-label="Lịch sử"><History /></Button>
         <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Đóng trợ lý"><ChevronsRight /></Button>
       </header>
-      {history && <section className="max-h-[40%] shrink-0 space-y-1 overflow-y-auto rounded-xl bg-slate-50 p-2">
-        <b className="text-xs text-slate-600">Lịch sử trò chuyện</b>
-        {sessions.isPending ? <Loader2 className="size-4 animate-spin" /> : sessions.isError ? <p>Không tải được lịch sử.</p> :
-          !sessions.data.length ? <p>Chưa có cuộc trò chuyện.</p> : sessions.data.map((item) => (
-            <button key={item.id} type="button" disabled={busy} aria-current={item.id === sessionId}
-              className="flex w-full items-center gap-2 rounded-lg p-2 text-left hover:bg-white aria-[current=true]:bg-indigo-100" onClick={() => onSelect(item)}>
-              <span className="flex-1 truncate">{item.title || 'Cuộc trò chuyện'}</span>
-              <small>{new Date(item.updatedAt).toLocaleDateString('vi-VN')}</small>
-            </button>
-          ))}
-      </section>}
+      {history && <HistoryList sessions={sessions} current={sessionId} busy={busy} onSelect={onSelect} />}
       {restoreFailed && <small role="alert">Không tải được lịch sử. Tin nhắn mới sẽ mở phiên khác.</small>}
       {policy.isError || caps.isError ? <p role="alert">Không tải được quyền sử dụng trợ lý. Hãy mở lại sau.</p>
         : !policy.data || !caps.data ? <Loader2 className="size-4 animate-spin" />
-        : !policy.data.accepted ? (
-          <div className="space-y-3 rounded-xl bg-indigo-50 p-4">
-            <b>Trước khi dùng CozX</b>
-            <p>Trợ lý đọc dữ liệu bạn có quyền xem và có thể sai. Mỗi lần đọc đều được ghi vào nhật ký kiểm toán.</p>
-            <Button size="sm" onClick={async () => {
-              try {
-                await AssistantApi.acceptPolicy(policy.data.currentVersion)
-                await queryClient.invalidateQueries({ queryKey: ['assistant'] })
-              } catch { setConsentError(true) }
-            }}>Đồng ý và bắt đầu</Button>
-            {consentError && <p role="alert">Không lưu được xác nhận. Vui lòng thử lại.</p>}
-          </div>
-        ) : !caps.data.capabilities.length ? <p>Tài khoản chưa có quyền dùng trợ lý ở trang này.</p> : (
+        : !policy.data.accepted ? <Consent version={policy.data.currentVersion} />
+        : !caps.data.capabilities.length ? <p>Tài khoản chưa có quyền dùng trợ lý ở trang này.</p> : (
           <>
             <div ref={list} aria-live="polite" onScroll={(e) => {
               const el = e.currentTarget
               follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 64
             }} className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-1 py-2">
-              {!turns.length && !restoring && <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-                <img src="/cozx.svg" alt="" className="size-16" />
-                <strong className="text-lg">Mình có thể giúp gì cho bạn?</strong>
-                <p className="max-w-xs text-xs leading-5 text-slate-500">CozX chỉ đọc dữ liệu bạn có quyền xem. Bạn quyết định mọi thao tác quản trị.</p>
-              </div>}
+              {!turns.length && !restoring && <Welcome />}
               {turns.map((turn) => <Answer key={turn.key} turn={turn} onAsk={send} />)}
             </div>
-            {!busy && <div className="flex flex-wrap gap-1.5">
-              {quick.map((q) => <button key={q} type="button" onClick={() => void send(q)}
-                className="inline-flex items-center gap-1 rounded-full border border-indigo-100 px-2.5 py-1.5 text-xs font-medium hover:bg-indigo-50">
-                <Sparkles className="size-3.5 text-violet-600" />{q}
-              </button>)}
-            </div>}
-            <form onSubmit={(e) => { e.preventDefault(); void send(input) }}
-              className="rounded-2xl border border-indigo-100 bg-[#f6f6fc] p-2.5 focus-within:border-indigo-400">
-              <textarea value={input} rows={2} onChange={(e) => setInput(e.target.value)} placeholder="Hỏi hoặc nhờ CozX làm giúp…" aria-label="Hỏi CozX"
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(input) } }}
-                className="block w-full resize-none bg-transparent px-1 text-sm outline-none" />
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-indigo-100/70 px-3 py-1 text-xs text-indigo-900">{PAGE_LABEL[placement]}</span>
-                {running ? (
-                  <Button type="button" size="icon-sm" className="rounded-full bg-indigo-700" onClick={() => void stop()} disabled={!turnId || stopping} aria-label="Dừng"><Square /></Button>
-                ) : (
-                  <Button type="submit" size="icon-sm" className="rounded-full bg-indigo-700 hover:bg-indigo-800" disabled={!input.trim() || restoring} aria-label="Gửi"><ArrowUp /></Button>
-                )}
-              </div>
-            </form>
+            {!busy && <QuickAsks items={quick} onAsk={send} />}
+            <Composer chat={chat} label={PAGE_LABEL[placement]} />
             <small className="text-center text-xs text-slate-500">CozX có thể nhầm. Hãy kiểm tra dữ liệu quan trọng.</small>
           </>
         )}
     </aside>
+  )
+}
+
+function statusLine({ restoring, stopping, reconnecting, running }: Record<'restoring' | 'stopping' | 'reconnecting' | 'running', boolean>) {
+  if (restoring) return 'Đang mở cuộc trò chuyện…'
+  if (stopping) return 'Đang dừng…'
+  if (reconnecting) return 'Đang kết nối lại…'
+  return running ? 'Đang trả lời…' : 'Sẵn sàng giúp bạn'
+}
+
+function HistoryList({ sessions, current, busy, onSelect }: {
+  sessions: UseQueryResult<Session[]>; current: string | null; busy: boolean; onSelect: (session: Session) => void
+}) {
+  return (
+    <section className="max-h-[40%] shrink-0 space-y-1 overflow-y-auto rounded-xl bg-slate-50 p-2">
+      <b className="text-xs text-slate-600">Lịch sử trò chuyện</b>
+      {sessions.isPending ? <Loader2 className="size-4 animate-spin" /> : sessions.isError ? <p>Không tải được lịch sử.</p> :
+        !sessions.data.length ? <p>Chưa có cuộc trò chuyện.</p> : sessions.data.map((item) => (
+          <button key={item.id} type="button" disabled={busy} aria-current={item.id === current}
+            className="flex w-full items-center gap-2 rounded-lg p-2 text-left hover:bg-white aria-[current=true]:bg-indigo-100" onClick={() => onSelect(item)}>
+            <span className="flex-1 truncate">{item.title || 'Cuộc trò chuyện'}</span>
+            <small>{new Date(item.updatedAt).toLocaleDateString('vi-VN')}</small>
+          </button>
+        ))}
+    </section>
+  )
+}
+
+function Consent({ version }: { version: Parameters<typeof AssistantApi.acceptPolicy>[0] }) {
+  const queryClient = useQueryClient()
+  const [failed, setFailed] = useState(false)
+  async function accept() {
+    try {
+      await AssistantApi.acceptPolicy(version)
+      await queryClient.invalidateQueries({ queryKey: ['assistant'] })
+    } catch { setFailed(true) }
+  }
+  return (
+    <div className="space-y-3 rounded-xl bg-indigo-50 p-4">
+      <b>Trước khi dùng CozX</b>
+      <p>Trợ lý đọc dữ liệu bạn có quyền xem và có thể sai. Mỗi lần đọc đều được ghi vào nhật ký kiểm toán.</p>
+      <Button size="sm" onClick={() => void accept()}>Đồng ý và bắt đầu</Button>
+      {failed && <p role="alert">Không lưu được xác nhận. Vui lòng thử lại.</p>}
+    </div>
+  )
+}
+
+function Welcome() {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+      <img src="/cozx.svg" alt="" className="size-16" />
+      <strong className="text-lg">Mình có thể giúp gì cho bạn?</strong>
+      <p className="max-w-xs text-xs leading-5 text-slate-500">CozX chỉ đọc dữ liệu bạn có quyền xem. Bạn quyết định mọi thao tác quản trị.</p>
+    </div>
+  )
+}
+
+function QuickAsks({ items, onAsk }: { items: string[]; onAsk: (text: string) => void }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {items.map((q) => <button key={q} type="button" onClick={() => onAsk(q)}
+        className="inline-flex items-center gap-1 rounded-full border border-indigo-100 px-2.5 py-1.5 text-xs font-medium hover:bg-indigo-50">
+        <Sparkles className="size-3.5 text-violet-600" />{q}
+      </button>)}
+    </div>
+  )
+}
+
+function Composer({ chat, label }: { chat: ReturnType<typeof useConversation>; label: string }) {
+  const { input, setInput, send, stop, running, turnId, stopping, restoring } = chat
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); void send(input) }}
+      className="rounded-2xl border border-indigo-100 bg-[#f6f6fc] p-2.5 focus-within:border-indigo-400">
+      <textarea value={input} rows={2} onChange={(e) => setInput(e.target.value)} placeholder="Hỏi hoặc nhờ CozX làm giúp…" aria-label="Hỏi CozX"
+        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(input) } }}
+        className="block w-full resize-none bg-transparent px-1 text-sm outline-none" />
+      <div className="flex items-center justify-between">
+        <span className="rounded-full bg-indigo-100/70 px-3 py-1 text-xs text-indigo-900">{label}</span>
+        {running ? (
+          <Button type="button" size="icon-sm" className="rounded-full bg-indigo-700" onClick={() => void stop()} disabled={!turnId || stopping} aria-label="Dừng"><Square /></Button>
+        ) : (
+          <Button type="submit" size="icon-sm" className="rounded-full bg-indigo-700 hover:bg-indigo-800" disabled={!input.trim() || restoring} aria-label="Gửi"><ArrowUp /></Button>
+        )}
+      </div>
+    </form>
   )
 }
 
