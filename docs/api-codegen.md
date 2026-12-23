@@ -10,7 +10,7 @@ are never edited by hand. Setup and environment: [`../README.md`](../README.md).
 pnpm swagger-generate        # package.json: swagger-ts-codegen --config codegen.config.json
 ```
 
-The tool is `@iamkvnn/swagger-ts-codegen` (a dev-time dependency). `codegen.config.json` lists one entry per
+The tool is `@iamkvnn/swagger-ts-codegen` (listed under `dependencies`). `codegen.config.json` lists one entry per
 service; each entry reads `http://localhost:9090/v3/api-docs/<name>` and writes a service file and a types file.
 
 | Entry (`name`) | Services file (`src/services/`) | Types file (`src/types/`) |
@@ -77,8 +77,6 @@ joins the config and a run covers it, move the call sites to the generated funct
 - **Config entries without files.** `commerce` and `reporting` are in `codegen.config.json` but `commerceService.ts`
   and `reportingService.ts` are not in the repository. The first full run adds them; the hand-written vouchers and
   reporting clients keep working beside them until their call sites are moved.
-- **The README's service list is older than the config.** `../README.md` lists seven services, including `course`,
-  `enrollment` and `social`, and the production host. The config file is the truth: six services, `localhost:9090`.
 - **Method names come from the spec.** A numeric suffix such as `getAllCourses_1` marks a name the generator had to
   disambiguate; a backend rename changes the function name and breaks the call site, which is the compiler's cue.
 - **Never fix a generated file in place.** The next run overwrites it. Fix the backend's OpenAPI annotations, or the

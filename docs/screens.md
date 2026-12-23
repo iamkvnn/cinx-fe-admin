@@ -39,6 +39,5 @@ holds it in `cinx-authorization.yaml`.
 - `StatisticsService.getInstructorRevenueSeries` calls `GET /api/v1/statistics/admin/instructors/{id}/revenue/series`
   (from the retired enrollment client, `src/services/enrollmentService.ts`). No controller in `cinx/` serves that
   path (`rg "revenue/series" cinx --glob '*.java'`), so the revenue chart on `/instructors/:id` has no data source.
-- `src/features/auth/api/profile.ts` (`ProfileApi`) is not imported by any screen.
 - No screen sends a broadcast: `NotificationService.broadcast` exists in the generated client, but `/notifications`
   is the admin's own inbox.
