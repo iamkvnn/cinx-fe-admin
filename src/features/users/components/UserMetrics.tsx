@@ -25,7 +25,7 @@ export function UserMetrics({ enrolledCourseCount, completedCourseCount, totalLe
         {Math.round((totalLearningSeconds ?? 0) / 3600)}h
       </MetricCard>
       <MetricCard icon={TrendingUp} tone="bg-amber-50 dark:bg-amber-900/20 text-amber-600" label="Tiến độ TB">
-        {averageProgressPercent ?? 0}%
+        {Math.round(averageProgressPercent ?? 0)}%
       </MetricCard>
       <MetricCard icon={CreditCard} tone="bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600" label="Tổng chi tiêu" className="col-span-2 md:col-span-1 lg:col-span-1">
         {totalSpent === undefined ? (
